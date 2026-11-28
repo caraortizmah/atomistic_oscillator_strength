@@ -11,7 +11,13 @@ import pytest
 from qm_etdac_calculator.errors import InputError
 import logging
 
-from qm_etdac_calculator.validation import check_csv_structure, check_csv_values, check_hash, check_same_hashes
+from qm_etdac_calculator.validation import (
+    INPUT_LABELS,
+    check_csv_structure,
+    check_csv_values,
+    check_hash,
+    check_same_hashes,
+)
 
 # --- hash pattern: ^[A-Za-z0-9]{1,64}$, ASCII only ----------------------------------
 
@@ -343,3 +349,17 @@ def test_oscillator_strengths_have_no_100_limit(caplog: pytest.LogCaptureFixture
     caplog.set_level(logging.WARNING, logger="qm_etdac_calculator")
     check_csv_values(_rows("virt\\core,7\n92,150.0\n93,80.0"), "oscillator", WHERE)
     assert _warnings(caplog) == []
+
+
+# --- names of the three inputs in messages (D28) ---------------------------------------
+
+
+def test_input_labels_use_the_terms_of_the_user_documentation() -> None:
+    """D28: users read "core-electron transition intensities"; "oscillator strengths" is the name in the code."""
+    assert INPUT_LABELS == ("core-MO populations", "virtual-MO populations", "core-electron transition intensities")
+
+
+def test_a_sample_missing_from_the_transition_intensities_is_named_with_the_user_term() -> None:
+    hashes = dict(zip(INPUT_LABELS, (["f10", "f11"], ["f10", "f11"], ["f10"])))
+    with pytest.raises(InputError, match="hash 'f11' is missing from: core-electron transition intensities"):
+        check_same_hashes(hashes)
