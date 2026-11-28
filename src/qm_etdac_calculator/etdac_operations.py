@@ -157,7 +157,8 @@ class Operations:
 
 # ---------------------------------------------------------------------------
 # Further operations from the notebooks, kept unchanged as available operations.
-# Not yet used by the package; crop_heatmap_byatm is needed by etdac_editprinter (step 6b).
+# Not used by the package; to be reviewed at the purpose audit (step 10a). crop_heatmap_byatm
+# was replaced by etdac_editprinter.fragment_sum in step 6b.2 (frozen copy in tests/editprinter_reference.py).
 # ---------------------------------------------------------------------------
 
 def selecting_atm_matrix(df, atoms_list):
@@ -205,24 +206,3 @@ def cropping_matrix(df, df1, df2):
         # dff.T to obtain the index_col as the head row
         return dff.loc[[int(i) for i in tmp_mo2]] #returning specific rows
 # the first two elements in df2.axes[1] and df1.axes[1] are "sym" and "lvl", that's why I used df.axes[1][2:]
-
-def crop_heatmap_byatm(etdac_m, row_cond, col_cond):
-    """
-    Crop the electron transition density atomic 
-     contribution matrix by using a range of atoms
-     that are in the core space and in the virtual
-     space.
-    Args:
-    etdac_m (pd.frame): Electron transition density atomic 
-     contribution matrix.
-    row_cond (lambda): if-statement using the range of 
-     atoms of the core space.
-    col_cond (lambda): if-statement using the range of
-     atoms of the virtual space.
-    Outputs:
-     etdac_m cropped by using two lambda functions.
-    """
-    return etdac_m.loc[
-    [i for i in etdac_m.index.values if row_cond(i)],
-    [i for i in etdac_m.columns.values if col_cond(i)]
-    ]
