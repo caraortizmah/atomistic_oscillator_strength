@@ -79,7 +79,10 @@ def test_debug_adds_the_traceback(project: Path, capsys: pytest.CaptureFixture[s
     assert "Traceback" in capsys.readouterr().err
 
 
-def test_a_program_bug_keeps_its_traceback(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("mode", ["noauto", "check"])
+def test_a_program_bug_keeps_its_traceback(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
     """Only InputError and OutputError are expected problems (one ERROR line, exit 1).
 
     Anything else is a bug in the program: it must keep its traceback, never look like a
@@ -88,12 +91,17 @@ def test_a_program_bug_keeps_its_traceback(project: Path, monkeypatch: pytest.Mo
     that is not there.
     """
 
-    def broken_run(self: Scheme, paths: object) -> None:
+    def broken(self: Scheme, *args: object) -> None:
         raise RuntimeError("simulated program bug")
 
-    monkeypatch.setattr(Scheme, "run", broken_run)
+    if mode == "noauto":  # the bug is injected where each mode does its work
+        monkeypatch.setattr(Scheme, "run", broken)
+        argv = ["noauto", *LIST_INPUT, "--paths-inout", str(project)]
+    else:
+        monkeypatch.setattr(Scheme, "check", broken)
+        argv = ["check", str(_config(tmp_path, project))]
     with pytest.raises(RuntimeError, match="simulated program bug"):
-        main(["noauto", *LIST_INPUT, "--paths-inout", str(project)])
+        main(argv)
 
 
 def test_help_lists_auto(capsys: pytest.CaptureFixture[str]) -> None:
