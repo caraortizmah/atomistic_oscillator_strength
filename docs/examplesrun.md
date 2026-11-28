@@ -170,7 +170,7 @@ For sample `f13` of the Phe-Tyr data, the pi-stacked pair at a separation of 3.8
 
 ![ETDAC matrix of the Phe-Tyr sample f13](images/etdac_heatmap_f13.png)
 
-The strongest contributions lie on the aromatic rings (core atoms 7-12 of Phe and 30-34, 36 of Tyr, counted from 1), including transitions from one ring to the other. The [publication](https://doi.org/10.1039/D4CP04615C) shows these heatmaps for the whole range of separations.
+The strongest contributions lie on the aromatic rings (core atoms 7-12 of Phe and 30-34, 36 of Tyr, counted from 1), including transitions from one ring to the other. The [published work](https://doi.org/10.1039/D4CP04615C) shows some of these heatmaps for interesting range of separations.
 
 ## Self-check
 
