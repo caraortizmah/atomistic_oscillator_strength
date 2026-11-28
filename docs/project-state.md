@@ -1,6 +1,6 @@
 # Project state: qm_etdac_calculator
 
-_Last updated: 2026-11-28 - Step 6.2 (project folder, ADR 0007); checkpoint 5f: step 5 done_
+_Last updated: 2026-11-28 - Checkpoint 6 (the `qm-etdac` command and the self-check); step 6 done_
 
 ## How to resume
 
@@ -12,8 +12,8 @@ In case of assistance, this file serves as context for a prompt into a conversat
 
 ## Where we are
 
-- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). `pytest` gives 315 passed, including the three golden tests. Step 6 (CLI) is in progress: 6.1 and 6.2 (project folder, ADR 0007) are done.
-- The calculation runs end to end from Python with `ConfigMan` and `Scheme` (shown in the README) and reproduces the published Phe–Tyr results exactly. `cli.py`, the `qm-etdac` command and `bin/manager_etdac.py` are still broken (notebook leftovers); step 6 rebuilds them.
+- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) is committed too: `pytest` gives 362 passed, including four golden tests (calculation only, writer, `Scheme`, command). Next: step 6b (`etdac_editprinter` as functions).
+- The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results exactly. `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
 
@@ -59,6 +59,8 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 | D31 | Purpose audit before the release (step 10a): the software reads as an ETDAC calculator first (README and `etdac_operations.py`), everything else as machinery; user docs never need developer docs; developer docs cover security, modularity, extensibility and scaling/HPC. | here |
 | D32 | Run settings and orchestration (implements D15): `ConfigMan` is a frozen dataclass with the documented keys (`corepop`, `virtpop`, `etranscv`, `logspath`, `outputpath`); `outputpath` is the output folder itself, default `etdac_outputs`; it checks no files (its old `checker_*` methods read files outside the path policy and were removed). `Scheme(config)` is used in two steps, `prepare_outputs()` then `run(paths)`, so the entry point can open the run log before anything is read. Revised 2026-11-28 by ADR 0007: `outputpath` is removed; the output folder is always `etdac_outputs/` inside the logs folder. | here |
 | D33 | Project folder (ADR 0007): the folder with the three list files is the project folder (the current folder when none is given); CSV files in `inputs/` by convention; a run writes only to `etdac_outputs/` inside it; data never lives where the program is installed. Least privilege before the PyPI release: ADR 0004 ends and the data root becomes the project folder itself (step 10a). | ADR 0007 |
+| D34 | The command (step 6): exit code 0 on success, 1 for an `InputError`/`OutputError` (one `ERROR:` line, with `--debug` also the traceback), 2 for usage errors; any other exception is a program bug and keeps its traceback. `--verbose`/`--debug` on every mode. `auto` reads a JSON file with a strict schema (exactly `corepop`, `virtpop`, `etranscv`, `logspath`, non-empty strings, `logspath` required; duplicate keys rejected; `outputpath` explained). `check` takes a JSON file only, validates the inputs like a run and does not check the output folder. `qm-etdac-test` checks the calculation in memory only. | here |
+| D35 | Messages: paths are shown complete (`untrusted_path`, up to 4096 characters, still escaped); the three inputs are named with the D28 terms (`validation.INPUT_LABELS`). | here |
 
 ### Hardening (security and robustness)
 
@@ -90,20 +92,20 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
   - [x] 5e. Writing outputs (ADR 0003/0006): `prepare_outputs` (output folder, `.h5` + `.log` pair, `_oldversionN` rotation with a warning), `write_etdac_h5` (notebook layout, temporary file published with `os.link`, never overwrites), provenance (`Controler.inputs_read`, file attributes); second golden test end to end through the package; 297 tests green
   - [x] 5f. Run settings and orchestration (D32): `ConfigMan` as frozen settings (`checker_*` removed); shell call (`mkdir -p` with `shell=True`, CWE-78) removed from `bin/manager_etdac.py`, whole-code check left to ruff `S` in step 8; `Scheme` (`prepare_outputs()`, `run(paths)`) replaces the notebook leftovers of `etdac_calculator.py` (`gate_controler.py` had none left); golden test end to end through `Scheme`; README example uses it; 312 tests green
 - [x] Documentation for two audiences (after 5e): README with a user flowchart; `docs/input-format.md` and `docs/installation.md` for users; `docs/development.md` for developers (architecture, setup, tests, debugging, hardening, scaling; four flowcharts); ADR 0005 marked as a developer document; this file grouped by topic
-- [ ] 6. CLI as documented, inside the package (one commit per bullet; numbered 6.x because 6b is taken)
+- [x] 6. CLI as documented, inside the package (one commit per bullet; numbered 6.x because 6b is taken)
   - [x] 6.1. A logs folder that does not exist gives an `InputError` from `default_data_root` instead of a bare `FileNotFoundError` (found in 5f)
   - [x] 6.2. Project folder (D33, ADR 0007): a run writes only to `etdac_outputs/` inside the logs folder; `outputpath` removed; "Project folder" in `docs/input-format.md`; `.gitignore` ignores `etdac_outputs/`
-  - [ ] 6.3. `qm-etdac noauto --list-input F1 F2 F3 [--paths-inout LOGS]` (current folder when no folder is given), `--verbose`/`--debug`, one-line errors for `InputError`/`OutputError`; `docs/examplesrun.md` noauto section (dead `examples` link replaced)
-  - [ ] 6.4. `qm-etdac auto <json>`: strict schema (unknown or missing keys, non-string values, invalid JSON are `InputError`); `examplesrun.md` auto section with an example JSON (dead link replaced)
-  - [ ] 6.5. `qm-etdac check <json>`: reads and validates the inputs, calculates and writes nothing
-  - [ ] 6.6. `qm-etdac-test`: minimal built-in self-check (one hand-computed sample in memory, no files)
-  - [ ] 6.7. Checkpoint
+  - [x] 6.3. `qm-etdac noauto --list-input F1 F2 F3 [--paths-inout LOGS]` (current folder when no folder is given), `--verbose`/`--debug`, one-line errors for `InputError`/`OutputError`, program bugs keep their traceback; `docs/examplesrun.md` noauto section. Follow-ups: paths in messages shown complete (`untrusted_path`); tests isolated from demo results in `tests/data/`
+  - [x] 6.4. `qm-etdac auto <json>`: `config.read_config` with a strict schema (unknown, missing and duplicate keys, non-string values, invalid JSON are `InputError`; an old `outputpath` key is explained); `examplesrun.md` auto section with an example JSON
+  - [x] 6.5. `qm-etdac check <json>`: `Scheme.check()` reads and validates the inputs like a run, calculates and writes nothing; the three inputs named with the D28 terms (`validation.INPUT_LABELS`)
+  - [x] 6.6. `qm-etdac-test`: built-in self-check (`selfcheck.py`, one hand-computed sample in memory, no files); `subprocess` no longer used in the package
+  - [x] 6.7. Checkpoint (this file, test map in `docs/development.md`, private notes)
 - [ ] 6b. `etdac_editprinter` as functions; atom-range config
 - [ ] 7. Vectorised `etdac_matrix` (was `ts_psb_acore_bvirt`; spec + failing test provided)
 - [ ] 8. ruff (incl. `S` security rules), then mypy, then pre-commit
 - [ ] 9. GitHub Actions CI: least-privilege token, SHA-pinned actions, hashed install, build + `twine check`; recompile the lock and fail on diff; `pip-audit` (proposed); test on the oldest and newest supported Python (3.11 and 3.14): a 3.12+-only f-string slipped in during 5c and was caught by hand
 - [ ] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first; release 1.2.0. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
-- [ ] 10a. Purpose audit before the release (D31): module docstrings open with their role for the calculation (step history moves to the ADRs and the CHANGELOG); user docs never need developer docs; developer docs cover security, modularity, extensibility and scaling/HPC; installs from PyPI; least privilege: ADR 0004 ends and the data root becomes the project folder itself, checked with the golden tests on `tests/data/phe_tyr/` (ADR 0007); delete `bin/manager_etdac.py` and `tests/tester.sh` (kept until this audit)
+- [ ] 10a. Purpose audit before the release (D31): module docstrings open with their role for the calculation (step history moves to the ADRs and the CHANGELOG); user docs never need developer docs; developer docs cover security, modularity, extensibility and scaling/HPC; installs from PyPI; least privilege: ADR 0004 ends and the data root becomes the project folder itself, checked with the golden tests on `tests/data/phe_tyr/` (ADR 0007); delete `bin/manager_etdac.py` (kept until this audit; `tests/tester.sh` was deleted after step 6.6)
 
 ## Open questions
 
@@ -145,6 +147,7 @@ Grouped by topic, the calculation first.
 - pandas lower bound (>= 2.1) is untested; the golden check passed on pandas 3.0. Test minimum versions in CI at step 9.
 - Rename `newFY_1-26`, then expose `--data-root`: superseded by the `popmatrices/` clean-up (Scale and HPC, priority 1); authorized folders outside the project belong to the HPC design.
 - Delete the `workshop_tester` branch (not need it anymore).
+- Self-check: a test that gives `run_selfcheck()` a result with wrong atom labels and expects the clear message "atom labels differ" (survivor of the step 6.6 mutation check; without the guard the self-check still fails, but with a `KeyError` traceback). About 8 lines in `tests/test_selfcheck.py`.
 - Generic names in code and tests: the test data is Phe–Tyr, the variables are not. Fixtures and variables named after the test system (e.g. `phe_tyr_dir`) change slowly to generic names (e.g. `pairfrag_dir` or `pairmol_dir`; `molfrag1`, `molfrag2` for the two fragments). The data folder `tests/data/phe_tyr/` keeps its name, because it describes the data. Related: the `resA`/`resB` file names (Science and features).
 - Reduced real dataset, committed, so CI runs the golden test.
 - Migrate from pip-tools to uv; Docker image; n8n integration.
