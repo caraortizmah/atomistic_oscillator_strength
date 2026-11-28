@@ -1,0 +1,5 @@
+{
+  "fragments": {"PHE": [0, 22], "TYR": [23, 46]},
+  "groups": {"PHE_ring": [6, 7, 8, 9, 10, 11], "TYR_ring": [29, 30, 31, 32, 33, 35]},
+  "pairs": [["PHE_ring", "TYR_ring"]]
+}
