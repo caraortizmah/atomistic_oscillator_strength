@@ -32,7 +32,7 @@ from .config import ConfigMan
 from .etdac_operations import Operations
 from .gate_controler import Controler, default_data_root
 from .outputs import OutputPaths, prepare_outputs, write_etdac_h5
-from .validation import check_same_hashes
+from .validation import INPUT_LABELS, check_same_hashes
 
 POP_INDEX = "num-1"  # index column of the population files (atom number)
 OSC_INDEX = "virt\\core"  # index column of the oscillator-strength files (virtual MO)
@@ -82,7 +82,7 @@ class Scheme:
             InputError: the inputs break the input rules.
         """
         _, core, virt, etrans = self._read()
-        check_same_hashes({"core populations": core, "virtual populations": virt, "oscillator strengths": etrans})
+        check_same_hashes(dict(zip(INPUT_LABELS, (core, virt, etrans))))
         return len(virt)
 
     def _read(self) -> tuple[Controler, dict[str, pd.DataFrame], dict[str, pd.DataFrame], dict[str, pd.DataFrame]]:
