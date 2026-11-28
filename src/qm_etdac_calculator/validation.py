@@ -75,13 +75,18 @@ def check_hash(value: str, where: str) -> None:
         )
 
 
+# The three inputs as messages to users name them (D28): "core-electron transition intensities"
+# is the user term for what the code, the CSV files (corevirt_fosce) and ORCA call oscillator strengths.
+INPUT_LABELS = ("core-MO populations", "virtual-MO populations", "core-electron transition intensities")
+
+
 def check_same_hashes(hashes_by_input: Mapping[str, Iterable[str]]) -> None:
     """
     Raise InputError unless every hash appears in every input.
 
     Args:
         hashes_by_input: {label of the input: its hashes}, e.g.
-            {"core populations": [...], "virtual populations": [...], ...}.
+            dict(zip(INPUT_LABELS, (core_hashes, virt_hashes, etrans_hashes))).
     """
     sets = {label: set(hashes) for label, hashes in hashes_by_input.items()}
     every_hash: list[str] = []
