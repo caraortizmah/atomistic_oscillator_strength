@@ -131,7 +131,6 @@ Grouped by topic, the calculation first.
 - Retire the notebook reference (`tests/notebook_reference.py`, `tests/test_notebook_equivalence.py`) once a validated release becomes the reference and the method changes; new ADR superseding ADR 0002 (criteria in `docs/development.md`).
 - Rename the `resA_MOcore` / `resB_MOvirt` files. A and B label fragments and are not tied to core or virtual; for now this is documented only.
 - Better sample IDs than `f<number>` (e.g. derived from the geometry or a UUID).
-- `etdac_viz.py` (heatmaps / GUI).
 - Recommended residues for the post-analysis: PHE, TYR, TRP and MET, the aromatic and sp2 residues that can take part in pi-mediated interactions. Any other residue works technically but is not the scientific purpose; documented in 1.2.0. Later: a WARNING (not an error) when a fragment is named after another residue.
 
 ### Scale and HPC

@@ -55,6 +55,7 @@ def _parser() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
         description="Calculate the electron transition density atomic contribution (ETDAC) matrix "
         "of every sample from XAS inputs (https://doi.org/10.1039/D4CP04615C). "
         "Input format and project folder: docs/input-format.md.",
+        epilog="Plotting a heatmap: see docs/examplesrun.md, section Plotting.",
     )
     modes = parser.add_subparsers(dest="mode", required=True, metavar="MODE")
     noauto = modes.add_parser(

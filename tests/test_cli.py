@@ -104,6 +104,13 @@ def test_a_program_bug_keeps_its_traceback(
         main(argv)
 
 
+def test_help_points_to_the_plotting_example(capsys: pytest.CaptureFixture[str]) -> None:
+    """Plots stay outside the package; the help says where the copy-and-adapt script is (step 6b.3)."""
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    assert "Plotting a heatmap: see docs/examplesrun.md, section Plotting" in capsys.readouterr().out
+
+
 def test_help_lists_auto(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         main(["--help"])
