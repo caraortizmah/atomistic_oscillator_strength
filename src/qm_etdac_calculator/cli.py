@@ -18,22 +18,22 @@ InputError and OutputError are expected problems: one line on stderr, exit code 
 --debug also the traceback). Usage errors exit with 2 (argparse). Anything else is a program
 bug and keeps its traceback.
 
-`qm-etdac-test` follows in step 6.6.
+`qm-etdac-test` runs the built-in self-check (selfcheck.py): a hand-computed sample, in memory.
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
-import subprocess
 import sys
 from collections.abc import Sequence
-from pathlib import Path
 
+from . import __version__
 from .config import ConfigMan, read_config
 from .errors import InputError, OutputError
 from .etdac_calculator import Scheme
 from .logging_setup import configure_logging
+from .selfcheck import run_selfcheck
 
 logger = logging.getLogger(__name__)
 
@@ -141,68 +141,24 @@ def run_qm_etdac_calculator() -> int:
     return main()
 
 
-def _get_script_path(script_name: str, subdir: str = "bin") -> Path:
-    """
-    Get the absolute path to a shell script or Python script.
-    
-    Args:
-        script_name: Name of the script (e.g., 'etdac_calculator.py', 'gate_controler.py')
-        subdir: Subdirectory to search ('bin', 'tests')
-        
-    Returns:
-        Path to the script
-        
-    Raises:
-        FileNotFoundError: If script is not found
-    """
-    # Try installation location first
-    package_dir = Path(__file__).parent.parent
-    script_path = package_dir / subdir / script_name
-    
-    if script_path.exists():
-        return script_path
-    
-    # Fallback to current directory
-    cwd_path = Path.cwd() / subdir / script_name
-    if cwd_path.exists():
-        return cwd_path
-    
-    raise FileNotFoundError(f"Script not found: {subdir}/{script_name}")
-
-
 def run_qm_etdac_test() -> int:
     """
-    Entry point for 'qm-etdac-test' console script.
-    Runs automated tests using tester.sh 
+    Entry point of the `qm-etdac-test` console script: the built-in self-check (selfcheck.py).
+
+    Returns 0 when a hand-computed sample is reproduced, 1 with the differences otherwise.
     """
-    try:
-        print("=" * 60)
-        print("Running qm-etdac-calculator test ...")
-        print("=" * 60)
-        
-        tester_script = _get_script_path("tester.sh", "tests")
-        
-        # ongoing
-        print("\n[1/n] Testing test model...")
-        cmd1 = ["bash", str(tester_script)]
-        result1 = subprocess.run(cmd1, check=False)
-        
-        print("\n" + "=" * 60)
-        if result1.returncode == 0:
-            print("All tests passed!")
-            return result1.returncode
-        else:
-            print("Some tests failed. Please review the output above.")
-        print("=" * 60)
-        
-        # Return non-zero if any test failed
-        return max(result1.returncode)
-    except FileNotFoundError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        return 1
+    name = f"qm_etdac_calculator {__version__}"
+    problems = run_selfcheck()
+    if not problems:
+        print(f"{name}: self-check passed (a hand-computed sample, 2 core atoms x 2 virtual atoms, reproduced)")
+        return 0
+    print(f"{name}: self-check FAILED: the calculation does not reproduce a hand-computed sample", file=sys.stderr)
+    for problem in problems:
+        print(f"  {problem}", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["test"]:
-        sys.exit(run_qm_etdac_test())  # until step 6.6
+        sys.exit(run_qm_etdac_test())  # python -m qm_etdac_calculator.cli test: the self-check
     sys.exit(main())
