@@ -28,6 +28,7 @@ The input CSV files were produced from the ORCA outputs by
 | `resB_MOvirt_list.log` | list file: `hash,path` to the virtual-MO population matrices |
 | `corevirt_fosce_AB_list.log` | list file: `hash,path` to the core→virtual oscillator-strength matrices |
 | `inputs/*.csv` | the 3 × 52 matrices; paths in the list files are relative to this folder |
+| `atom_groups.json` | fragments (Phe 0-22, Tyr 23-46) and aromatic-ring groups for the post-analysis, as in `popmatrices/Bigscale/conditions_ETDAC.txt`; atoms counted from 0 |
 | `reference/data_etdac_matrix_3.5-11.0A.h5` | expected ETDAC matrices, one group `sample_<hash>` per geometry |
 
 - Population files: index column `num-1` (atom number), then `sym`, `lvl`, then one column

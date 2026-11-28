@@ -74,6 +74,7 @@ project uses [Semantic Versioning](https://semver.org/).
 - Hash policy marked temporary in code comments, ADR 0005 and `docs/input-format.md`: hashes will have to be unique across all list files of one system once multi-file runs exist.
 - ADR 0005: list-file format details decided in step 5c; ADR 0003/0004: implementation notes.
 - `docs/input-format.md` and ADR 0005: the 2.5 rounding tolerance covers systems of up to 47 atoms with one decimal; larger systems need more precise values (user's responsibility).
+- `config.read_atom_config` (step 6b.1): the fragments and atom groups of the post-analysis from a JSON file instead of code: two fragments as inclusive, non-overlapping atom ranges `[first, last]`, named atom groups (subsets) and pairs of groups; atoms counted from 0 as in the input CSV files; names restricted to letters, digits and `_`. Same JSON rules as `read_config` (one shared reader). Example for the test data: `tests/data/phe_tyr/atom_groups.json`.
 
 ### Changed
 
