@@ -276,6 +276,8 @@ Output encoding is context-aware: validation on input is not enough, so every ou
 
 The program runs on a workstation or as a batch job on a cluster, e.g. submitted with SLURM: it is a Python package with no GUI and no interactive steps. The next adaptations are listed in [project-state.md](project-state.md) (Future), first of all:
 
+How long runs take and how much memory and disk they need, measured and extrapolated from 100 to 1 000 000 samples, and where the time of a run goes: [performance-and-scale.md](performance-and-scale.md).
+
 - **Authorized data roots on clusters** (priority 1 for the next release): data roots on shared project or scratch space are authorized explicitly by the user, never guessed; temporary working files stay inside the same authorized path; no lateral movement between folders. The same least-privilege rules that protect a workstation run then hold for every job on a shared cluster.
 - Size limits configurable (fixed values become defaults).
 - Many list files per system (e.g. 1 000 000 samples in 100 files), with hashes unique across all of them.

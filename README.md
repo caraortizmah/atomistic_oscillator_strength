@@ -64,7 +64,7 @@ The original analysis notebooks are kept in the repository:
 
 ## For developers
 
-How the program is built, tested, logged, debugged and hardened: [docs/development.md](docs/development.md). Design decisions: [docs/adr/](docs/adr/). Status and plans: [docs/project-state.md](docs/project-state.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+How the program is built, tested, logged, debugged and hardened: [docs/development.md](docs/development.md). Design decisions: [docs/adr/](docs/adr/). Status and plans: [docs/project-state.md](docs/project-state.md). Changes: [CHANGELOG.md](CHANGELOG.md). Time, memory and disk for large data sets (100 to 1 000 000 samples): [docs/performance-and-scale.md](docs/performance-and-scale.md).
 
 ## License
 

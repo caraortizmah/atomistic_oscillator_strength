@@ -57,7 +57,7 @@ For 1 000 samples, measured in one run:
 | Calculating 1 000 ETDAC matrices | 42 % |
 | Writing the `.h5` file (compressed, with provenance) | 23 % |
 
-At this size most of the calculation time is bookkeeping of the tables around the matrix products, not the products themselves.
+At this size most of the calculation time is _bookkeeping_ of the tables around the matrix products, not the products themselves.
 
 ## What this means
 
