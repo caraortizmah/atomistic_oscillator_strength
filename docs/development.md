@@ -119,6 +119,10 @@ flowchart LR
         VAL["validation.py"]
         OUT["outputs.py"]
         LOG["logging_setup.py"]
+        CFG["config.py"]
+        SCH["etdac_calculator.py<br/>(Scheme)"]
+        CLI["cli.py"]
+        SELF["selfcheck.py"]
     end
     T1["test_handcomputed.py<br/>pencil-and-paper cases"] --> OPS
     T2["test_notebook_equivalence.py<br/>vs notebook_reference.py"] --> OPS
@@ -129,6 +133,10 @@ flowchart LR
     T6 -. end to end .-> GC
     T6 -. end to end .-> OPS
     T7["test_logging.py"] --> LOG
+    T8["test_config.py"] --> CFG
+    T9["test_scheme.py<br/>incl. end-to-end golden"] --> SCH
+    T10["test_cli.py<br/>incl. end-to-end golden"] --> CLI
+    T11["test_selfcheck.py<br/>vs Case B and notebook_reference.py"] --> SELF
 ```
 
 The calculation is tested in three layers:
@@ -139,7 +147,9 @@ The calculation is tested in three layers:
 | `tests/test_notebook_equivalence.py` | notebook equivalence | the package computes exactly what the reference notebook computes, on random inputs shaped like real data |
 | `tests/test_golden.py` | golden | the package reproduces the published Phe–Tyr results (52 geometries, 3.5–11.0 Å) |
 
-The machinery has one test file per module (`test_controler.py`, `test_validation.py`, `test_outputs.py`, `test_logging.py`). `test_outputs.py` also holds the second golden test: the Phe–Tyr data read by the package's loader, calculated and written must equal the reference file.
+The machinery has one test file per module (`test_controler.py`, `test_validation.py`, `test_outputs.py`, `test_logging.py`, `test_config.py`, `test_scheme.py`, `test_cli.py`, `test_selfcheck.py`). Four golden tests compare the Phe–Tyr data with the reference file, each through one more layer of the program: `test_golden.py` (the calculation only, inputs read by the notebook's loader), `test_outputs.py` (the package's loader, the calculation and the writer), `test_scheme.py` (the same through `Scheme`) and `test_cli.py` (the same through the `qm-etdac noauto` command). Run them alone with `pytest -m golden`.
+
+`test_selfcheck.py` keeps the built-in sample of `qm-etdac-test` equal to Case B of `test_handcomputed.py` and checks its answer against the notebook reference, because `tests/` is not installed and the self-check carries its own copy.
 
 - The golden data set is the π-stacked phenylalanine–tyrosine pair of the paper cited in the README; its origin and format are described in `tests/data/phe_tyr/README.md`.
 - `tests/notebook_reference.py` is a frozen, verbatim copy of the notebook's functions. It is the reference the package is compared against and must not be edited (ADR 0002).
