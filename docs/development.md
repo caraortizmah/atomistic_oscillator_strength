@@ -10,6 +10,7 @@ The program calculates the ETDAC matrix described in the [README](../README.md);
 |--------|------|----------|------------|
 | `etdac_operations.py` | **science core**: the ETDAC calculation. `etdac_matrix` (one sample), `Operations.etdac_batch` (all samples) | three `{hash: DataFrame}` dicts: core-MO populations, virtual-MO populations, core-electron transition intensities | `{hash: ETDAC matrix}` (core atom × virtual atom) |
 | `etdac_calculator.py` | one run from start to end: `Scheme(config).prepare_outputs()`, then `run(paths)`; `check()` reads and validates the inputs the same way, without calculating or writing | `ConfigMan` (and optionally `Operations`) | the results, written to `paths.h5` with provenance; also returned as `{hash: ETDAC matrix}` |
+| `etdac_editprinter.py` | post-analysis: `etdac_terms(etdac, atom_config)` splits each ETDAC matrix into the terms between two fragments (A->B, B->A, A->A, B->B, inter, intra, total) and between pairs of atom groups | `{hash: ETDAC matrix}` and the atom configuration (`config.read_atom_config`) | one row of raw sums per sample |
 | `gate_controler.py` | reading the inputs: `Controler(data_root).load_dict_data(list_file, index_col)` | a list file and the CSV files it names | `{hash: DataFrame}`; `Controler.inputs_read` (path and SHA-256 of every file used) |
 | `validation.py` | the input rules: used while reading (hashes, CSV structure and values, population sums) and by `etdac_batch` (the same samples in all three inputs) | raw lines and cells; the three sets of hashes | nothing, or an `InputError` / a warning |
 | `outputs.py` | writing the results: `prepare_outputs`, `write_etdac_h5` | the results and `inputs_read` | `etdac_outputs/data_etdac_matrix.h5` |
@@ -21,7 +22,7 @@ The program calculates the ETDAC matrix described in the [README](../README.md);
 
 Terms: the third input is called **oscillator strengths** in the code, in the CSV files (`corevirt_fosce`, f = oscillator strength) and in ORCA. The user documentation and the program's messages to users call it **core-electron transition intensities**.
 
-Not working yet (notebook leftovers, rebuilt in the next steps): `etdac_editprinter.py` (heatmap selection helpers, step 6b) and the scripts in `bin/`.
+Not working yet (notebook leftovers): the script `bin/manager_etdac.py`, replaced by the `qm-etdac` command and deleted at step 10a.
 
 ### What each part receives and gives back
 
@@ -113,6 +114,7 @@ pytest tests/test_handcomputed.py -k case_a   # one file, one test
 flowchart LR
     subgraph core["Science core"]
         OPS["etdac_operations.py"]
+        EDP["etdac_editprinter.py<br/>(post-analysis)"]
     end
     subgraph machinery["Machinery"]
         GC["gate_controler.py"]
@@ -137,6 +139,7 @@ flowchart LR
     T9["test_scheme.py<br/>incl. end-to-end golden"] --> SCH
     T10["test_cli.py<br/>incl. end-to-end golden"] --> CLI
     T11["test_selfcheck.py<br/>vs Case B and notebook_reference.py"] --> SELF
+    T12["test_editprinter.py<br/>vs editprinter_reference.py"] --> EDP
 ```
 
 The calculation is tested in three layers:
@@ -148,6 +151,8 @@ The calculation is tested in three layers:
 | `tests/test_golden.py` | golden | the package reproduces the published Phe–Tyr results (52 geometries, 3.5–11.0 Å) |
 
 The machinery has one test file per module (`test_controler.py`, `test_validation.py`, `test_outputs.py`, `test_logging.py`, `test_config.py`, `test_scheme.py`, `test_cli.py`, `test_selfcheck.py`). Four golden tests compare the Phe–Tyr data with the reference file, each through one more layer of the program: `test_golden.py` (the calculation only, inputs read by the notebook's loader), `test_outputs.py` (the package's loader, the calculation and the writer), `test_scheme.py` (the same through `Scheme`) and `test_cli.py` (the same through the `qm-etdac noauto` command). Run them alone with `pytest -m golden`.
+
+`test_editprinter.py` checks the post-analysis terms on a hand-computed case and against the notebook's own loop (frozen in `tests/editprinter_reference.py`, not to be edited) on the 52 Phe–Tyr reference results, including the notebook's scaling for plots.
 
 `test_selfcheck.py` keeps the built-in sample of `qm-etdac-test` equal to Case B of `test_handcomputed.py` and checks its answer against the notebook reference, because `tests/` is not installed and the self-check carries its own copy.
 

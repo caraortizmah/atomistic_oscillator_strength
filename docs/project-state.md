@@ -121,12 +121,15 @@ Grouped by topic, the calculation first.
 - **Rotate an earlier result only when a new one is ready (a functional patch, e.g. 1.2.1).** Today a run renames the earlier `data_etdac_matrix.h5`/`.log` to `_oldversionN` first, then opens the run log, then reads the inputs (decision of 5f, ADR 0003). Two effects, found in step 6.3: (1) after a run that fails on its inputs there is no current result, only `_oldversionN` files and the failed run's log, and every failed attempt adds another pair, so a notebook or script that reads the fixed name finds nothing; (2) the WARNING about the rotation reaches the console but not the new run log. No data is lost. Idea: validate the inputs first, or write the run log under a temporary name and rotate only when the new result is published. It changes the output protection (`outputs.py`, the order in `Scheme` and the CLI, about 15 rotation tests, a dated revision of ADR 0003), so it is a design change of its own and not part of the CLI step.
 - Complete paths in messages without any injection risk. Since step 6.3 paths are shown complete (`untrusted_path`, up to 4096 characters) and escaped with `repr()`, and every log line goes through `SafeFormatter`; the escaping, not a length cap, is the defence. To think about: show paths relative to the project folder or data root (short, complete, and without the home folder, as in the provenance of ADR 0006); structured log lines (e.g. JSON lines) where a path is a separate, encoded field instead of text inside a sentence; a shell-safe form (`shlex.quote`) for paths the user may copy into a terminal.
 
+- **Fragments describe the core atoms (priority).** The atom ranges of the fragments in the atom configuration (`config.read_atom_config`, step 6b) describe the core atoms, and the core atoms of the core-MO population files (`resA_MOcore*.csv`) should be a subset of those ranges. Documented in 1.2.0, not checked yet. Next: a detailed design with warnings and errors (e.g. a core atom of a sample outside both fragments), which is out of the scope of 1.2.0.
+
 ### Science and features
 
 - Retire the notebook reference (`tests/notebook_reference.py`, `tests/test_notebook_equivalence.py`) once a validated release becomes the reference and the method changes; new ADR superseding ADR 0002 (criteria in `docs/development.md`).
 - Rename the `resA_MOcore` / `resB_MOvirt` files. A and B label fragments and are not tied to core or virtual; for now this is documented only.
 - Better sample IDs than `f<number>` (e.g. derived from the geometry or a UUID).
 - `etdac_viz.py` (heatmaps / GUI).
+- Recommended residues for the post-analysis: PHE, TYR, TRP and MET, the aromatic and sp2 residues that can take part in pi-mediated interactions. Any other residue works technically but is not the scientific purpose; documented in 1.2.0. Later: a WARNING (not an error) when a fragment is named after another residue.
 
 ### Scale and HPC
 
