@@ -2,7 +2,7 @@
 
 ## Available commands
 
-The installed program provides two commands: `qm-etdac` runs the calculation, `qm-etdac-test` is a built-in self-check (being completed, step 6.6). Without the installed console scripts, for example while developing, the same command runs as a Python module:
+The installed program provides two commands: `qm-etdac` runs the calculation, `qm-etdac-test` is a built-in self-check (see the end of this page). Without the installed console scripts, for example while developing, the same command runs as a Python module:
 
 ```bash
 python -m qm_etdac_calculator.cli noauto --list-input F1 F2 F3
@@ -74,3 +74,12 @@ qm-etdac check run.json
 ```
 
 A mistake in the inputs gives the same one line starting with `ERROR:` as a run, and exit code 1. `check` does not look at the output folder; problems there (for example `etdac_outputs` being a link) only appear when you run.
+
+## Self-check
+
+```bash
+qm-etdac-test
+# qm_etdac_calculator 1.2.0.dev0: self-check passed (a hand-computed sample, 2 core atoms x 2 virtual atoms, reproduced)
+```
+
+`qm-etdac-test` calculates one small sample whose ETDAC matrix was worked out with pencil and paper, and compares the result with that answer. It reads and writes no files, so you can run it right after installing, for example after an update of numpy or pandas. If the result differs, it prints `self-check FAILED` with the differing values and stops with exit code 1: the installation does not calculate correctly, and the program should not be used until this is solved. Your own input files are checked with `qm-etdac check` (see above).

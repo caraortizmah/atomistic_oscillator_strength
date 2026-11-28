@@ -38,6 +38,14 @@ python3 -c "from importlib.metadata import version; print(version('qm_etdac_calc
 
 Expected output: the installed version, e.g. `1.2.0.dev0`.
 
+Then check that the installation calculates correctly:
+
+```bash
+qm-etdac-test
+```
+
+Expected output: `self-check passed`. It calculates one small hand-computed sample and needs no input files ([examplesrun.md](examplesrun.md#self-check)).
+
 ## Run
 
 The `qm-etdac` command is being completed for release 1.2.0 ([examplesrun.md](examplesrun.md)). Until then, run the calculation from Python as shown in the [README](../README.md#run).
