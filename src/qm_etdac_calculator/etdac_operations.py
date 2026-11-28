@@ -82,19 +82,39 @@ def etdac_matrix(
     osc = osc_strength.copy()
     osc.index = osc.index.astype(str)  # virtual MO labels: integers in the index, strings in headers
 
-    # step 1: core atoms x virtual MOs, summed over the shared core MOs, then / 100
+    # STEP 1: core atoms x virtual MOs, summed over the shared core MOs, then / 100
     shared_core_mos = [mo for mo in osc.columns if mo in core_pop.columns]
-    transition = pd.DataFrame(0.0, index=core_pop.index, columns=osc.index)
-    for mo in shared_core_mos:
-        transition += np.outer(core_pop[mo].to_numpy(dtype=float), osc[mo].to_numpy(dtype=float))
-    transition = transition / 100
+    #classic way to do the outer product of two vectors, it is not efficient for python
+    #preserved for readability and to keep the same structure of the notebook:
+    #transition = pd.DataFrame(0.0, index=core_pop.index, columns=osc.index)
+    #for mo in shared_core_mos:
+    #    transition += np.outer(core_pop[mo].to_numpy(dtype=float), osc[mo].to_numpy(dtype=float))
+    #transition = transition / 100
+    # vectorized style
+    A = core_pop[shared_core_mos].to_numpy(dtype=float) # shape (n_core_atoms, n_shared_core_mos)
+    B = osc[shared_core_mos].to_numpy(dtype=float) # shape (n_osc, n_shared_core_mos)
 
-    # step 2: core atoms x virtual atoms, summed over the shared virtual MOs (no / 100)
+    transition = pd.DataFrame(
+        (A @ B.T) / 100.0, 
+        index=core_pop.index, 
+        columns=osc.index, # rows of B: the virtual MOs
+    )
+
+    #  2: core atoms x virtual atoms, summed over the shared virtual MOs (no / 100)
     shared_virt_mos = [mo for mo in transition.columns if mo in virt_pop.columns]
-    etdac = pd.DataFrame(0.0, index=core_pop.index, columns=virt_pop.index)
-    for mo in shared_virt_mos:
-        etdac += np.outer(transition[mo].to_numpy(dtype=float), virt_pop[mo].to_numpy(dtype=float))
+    #classic way to do the outer product of two vectors, it is not efficient for python
+    #preserved for readability and to keep the same structure of the notebook:
+    #etdac = pd.DataFrame(0.0, index=core_pop.index, columns=virt_pop.index)
+    #for mo in shared_virt_mos:
+    #    etdac += np.outer(transition[mo].to_numpy(dtype=float), virt_pop[mo].to_numpy(dtype=float))
+    C = transition[shared_virt_mos].to_numpy(dtype=float) # shape (n_core_atoms, n_shared_virt_mos)
+    D = virt_pop[shared_virt_mos].to_numpy(dtype=float) # shape (n_virt_atoms, n_shared_virt_mos)
 
+    etdac = pd.DataFrame(
+        C @ D.T,
+        index=core_pop.index,
+        columns=virt_pop.index, # rows of D: the virtual atoms
+    )
     if return_transition:
         return transition, etdac
     return etdac
