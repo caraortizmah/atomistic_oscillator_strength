@@ -29,7 +29,7 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 
 | ID  | Decision | Record |
 |-----|----------|--------|
-| D2  | The notebook is the numerical source of truth. Core matrix trimmed (technical safeguard against 0/0 = NaN, no effect on results); virtual matrix untrimmed; ÷100 on the first product only. | ADR 0002 |
+| D2  | The notebook is the numerical source of truth. Core matrix trimmed (technical safeguard against 0/0 = NaN, no effect on results); virtual matrix untrimmed; ÷100 on the first product only. Revised 2026-11-28 (step 7): reproduced to a relative 1e-12, not bit for bit, because the vectorised calculation adds in another order (measured at most 4.9e-16); the loop is kept as a frozen test reference. | ADR 0002 |
 | D7  | Tests in three layers: hand-computed synthetic, notebook equivalence, golden (local only for now). `*.csv` stays ignored; synthetic data is generated at test time. | here |
 | D9  | `etdac_editprinter` becomes tested functions in 1.2.0. Atom ranges come from a config file, not code. | here |
 | D10 | I implement the vectorised `ts_psb_acore_bvirt`, keeping the loop version as an explanatory comment. | here |
