@@ -214,12 +214,26 @@ def _h5_content(path: Path) -> dict[str, Any]:
         }
 
 
-def _assert_same_content(actual: Path, expected: Path) -> None:
+def _assert_same_content(actual: Path, expected: Path, rtol: float | None = None) -> None:
+    """Same groups, dtypes, compression and attributes; values exactly, or within `rtol`.
+
+    The golden test uses rtol=1e-12: since step 7 the calculation is vectorised and adds the
+    same terms in another order, so values may differ from the notebook in the last bits (ADR 0002).
+    The atom labels (first field) are always compared exactly.
+    """
     got, want = _h5_content(actual), _h5_content(expected)
     assert list(got) == list(want)
     for name in want:
         assert got[name]["dtype"] == want[name]["dtype"], name
-        assert np.array_equal(got[name]["records"], want[name]["records"]), name
+        if rtol is None:
+            assert np.array_equal(got[name]["records"], want[name]["records"]), name
+        else:
+            index_field, *value_fields = want[name]["records"].dtype.names
+            assert np.array_equal(got[name]["records"][index_field], want[name]["records"][index_field]), name
+            for field in value_fields:
+                np.testing.assert_allclose(
+                    got[name]["records"][field], want[name]["records"][field], rtol=rtol, atol=0, err_msg=f"{name} {field}"
+                )
         assert got[name]["compression"] == want[name]["compression"] == "gzip", name
         assert got[name]["attrs"] == want[name]["attrs"], name
 
@@ -253,7 +267,7 @@ def test_phe_tyr_written_through_the_package_equals_the_reference(phe_tyr_dir: P
     osc = controler.load_dict_data(phe_tyr_dir / "corevirt_fosce_AB_list.log", OSC_INDEX)
     paths = prepare_outputs(tmp_path / "etdac_outputs")
     write_etdac_h5(Operations().etdac_batch(core, virt, osc), paths.h5, controler.inputs_read)
-    _assert_same_content(paths.h5, REFERENCE_H5)  # groups only: the reference has no file-level attributes
+    _assert_same_content(paths.h5, REFERENCE_H5, rtol=1e-12)  # groups only: the reference has no file-level attributes
     with h5py.File(paths.h5, "r") as f:
         recorded = json.loads(f.attrs["input_files"])
     assert len(recorded) == 3 + 3 * 52  # three list files, one CSV per sample in each
