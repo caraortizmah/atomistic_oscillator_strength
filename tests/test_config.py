@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from qm_etdac_calculator import ConfigMan, Controler, InputError, default_data_root
-from qm_etdac_calculator.config import read_config
+from qm_etdac_calculator.config import Fragment, read_atom_config, read_config
 from qm_etdac_calculator.outputs import DEFAULT_OUTPUT_DIR
 
 SETTINGS = {
@@ -134,3 +134,79 @@ def test_a_duplicate_key_is_rejected(tmp_path: Path) -> None:
     text = json.dumps(SETTINGS)[:-1] + ', "logspath": "other"}'
     with pytest.raises(InputError, match="duplicate key 'logspath'"):
         read_config(_config_file(tmp_path, text))
+
+
+# --- read_atom_config(): fragments and atom groups for the post-analysis (step 6b.1) ----
+
+ATOM_CONFIG = {
+    "fragments": {"PHE": [0, 22], "TYR": [23, 46]},
+    "groups": {"PHE_ring": [6, 7, 8, 9, 10, 11], "TYR_ring": [29, 30, 31, 32, 33, 35]},
+    "pairs": [["PHE_ring", "TYR_ring"]],
+}
+
+
+def _atom_config(tmp_path: Path, **changes: object) -> Path:
+    return _config_file(tmp_path, json.dumps({**ATOM_CONFIG, **changes}))
+
+
+def test_the_phe_tyr_example_file_is_read(phe_tyr_dir: Path) -> None:
+    config = read_atom_config(phe_tyr_dir / "atom_groups.json")
+    assert config.fragments == (Fragment("PHE", 0, 22), Fragment("TYR", 23, 46))
+    assert config.groups == {"PHE_ring": (6, 7, 8, 9, 10, 11), "TYR_ring": (29, 30, 31, 32, 33, 35)}
+    assert config.pairs == (("PHE_ring", "TYR_ring"),)
+
+
+def test_groups_and_pairs_may_be_empty(tmp_path: Path) -> None:
+    config = read_atom_config(_atom_config(tmp_path, groups={}, pairs=[]))
+    assert (config.groups, config.pairs) == ({}, ())
+
+
+def test_a_fragment_of_one_atom_is_accepted(tmp_path: Path) -> None:
+    """Boundary: first == last is a fragment of one atom."""
+    config = read_atom_config(_atom_config(tmp_path, fragments={"A": [0, 0], "B": [1, 46]}))
+    assert config.fragments[0] == Fragment("A", 0, 0)
+
+
+def test_the_atom_config_shares_the_json_rules(tmp_path: Path) -> None:
+    """Missing file, invalid JSON and duplicate keys are rejected as in read_config."""
+    with pytest.raises(InputError, match="config file not found"):
+        read_atom_config(tmp_path / "missing.json")
+    with pytest.raises(InputError, match="not valid JSON"):
+        read_atom_config(_config_file(tmp_path, "{"))
+    text = json.dumps(ATOM_CONFIG)[:-1] + ', "pairs": []}'
+    with pytest.raises(InputError, match="duplicate key 'pairs'"):
+        read_atom_config(_config_file(tmp_path, text))
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"colour": "red"}, "unknown key 'colour'"),
+        ({"fragments": {"PHE": [0, 22]}}, "exactly two fragments"),
+        ({"fragments": {"PHE": [0, 22], "TYR": [23, 46], "W": [47, 60]}}, "exactly two fragments"),
+        ({"fragments": {"PHE": [22, 0], "TYR": [23, 46]}}, "'PHE' must be \\[first, last\\] with first <= last"),
+        ({"fragments": {"PHE": [0, 23], "TYR": [23, 46]}}, "fragments 'PHE' and 'TYR' overlap"),
+        ({"fragments": {"PHE": [0], "TYR": [23, 46]}}, "'PHE' must be \\[first, last\\]"),
+        ({"fragments": {"PHE": [-1, 22], "TYR": [23, 46]}}, "atom numbers are whole numbers >= 0"),
+        ({"fragments": {"PHE": [0.0, 22], "TYR": [23, 46]}}, "atom numbers are whole numbers >= 0"),
+        ({"fragments": {"PHE": [False, 22], "TYR": [23, 46]}}, "atom numbers are whole numbers >= 0"),
+        ({"groups": {"PHE_ring": []}}, "group 'PHE_ring' must be a non-empty list"),
+        ({"groups": {"PHE_ring": [6, 6]}}, "group 'PHE_ring' lists atom 6 twice"),
+        ({"groups": {"=SUM(A1)": [6]}}, "invalid name '=SUM\\(A1\\)'"),
+        ({"groups": {"PHE": [6]}}, "name 'PHE' is used twice"),
+        ({"pairs": [["PHE_ring"]]}, "each pair must name two different groups"),
+        ({"pairs": [["PHE_ring", "PHE_ring"]]}, "each pair must name two different groups"),
+        ({"pairs": [["PHE_ring", "TRP_ring"]]}, "unknown group 'TRP_ring'"),
+        ({"pairs": [["PHE_ring", "TYR_ring"], ["PHE_ring", "TYR_ring"]]}, "pair 'PHE_ring', 'TYR_ring' is listed twice"),
+        ({"pairs": [["PHE_ring", "TYR_ring"], ["TYR_ring", "PHE_ring"]]}, "pair 'TYR_ring', 'PHE_ring' is listed twice"),
+    ],
+)
+def test_atom_config_rules(tmp_path: Path, changes: dict[str, object], message: str) -> None:
+    with pytest.raises(InputError, match=message):
+        read_atom_config(_atom_config(tmp_path, **changes))
+
+
+def test_a_missing_key_of_the_atom_config_is_listed(tmp_path: Path) -> None:
+    settings = {key: value for key, value in ATOM_CONFIG.items() if key != "groups"}
+    with pytest.raises(InputError, match="missing key 'groups'"):
+        read_atom_config(_config_file(tmp_path, json.dumps(settings)))
