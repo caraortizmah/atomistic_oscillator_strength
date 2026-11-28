@@ -1,6 +1,6 @@
 # Project state: qm_etdac_calculator
 
-_Last updated: 2026-11-28 - Checkpoint 6 (the `qm-etdac` command and the self-check); step 6 done_
+_Last updated: 2026-11-28 - Checkpoint 6b (post-analysis as tested functions); steps 6 and 6b done_
 
 ## How to resume
 
@@ -12,8 +12,8 @@ In case of assistance, this file serves as context for a prompt into a conversat
 
 ## Where we are
 
-- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) is committed too: `pytest` gives 362 passed, including four golden tests (calculation only, writer, `Scheme`, command). Next: step 6b (`etdac_editprinter` as functions).
-- The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results exactly. `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
+- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 392 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Next: step 7 (vectorised `etdac_matrix`, for performance, preserve the loop style commented, to be removed in the future).
+- The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results exactly. `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
 
@@ -61,6 +61,7 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 | D33 | Project folder (ADR 0007): the folder with the three list files is the project folder (the current folder when none is given); CSV files in `inputs/` by convention; a run writes only to `etdac_outputs/` inside it; data never lives where the program is installed. Least privilege before the PyPI release: ADR 0004 ends and the data root becomes the project folder itself (step 10a). | ADR 0007 |
 | D34 | The command (step 6): exit code 0 on success, 1 for an `InputError`/`OutputError` (one `ERROR:` line, with `--debug` also the traceback), 2 for usage errors; any other exception is a program bug and keeps its traceback. `--verbose`/`--debug` on every mode. `auto` reads a JSON file with a strict schema (exactly `corepop`, `virtpop`, `etranscv`, `logspath`, non-empty strings, `logspath` required; duplicate keys rejected; `outputpath` explained). `check` takes a JSON file only, validates the inputs like a run and does not check the output folder. `qm-etdac-test` checks the calculation in memory only. | here |
 | D35 | Messages: paths are shown complete (`untrusted_path`, up to 4096 characters, still escaped); the three inputs are named with the D28 terms (`validation.INPUT_LABELS`). | here |
+| D36 | Post-analysis (implements D9): fragments, atom groups and pairs in a JSON file (`config.read_atom_config`; two non-overlapping inclusive ranges, atoms counted from 0 as in the CSV files); `etdac_terms` returns raw sums per sample: A->B, B->A, A->A, B->B, inter = A->B + B->A, intra = A->A + B->B, total, and both directions and their sum for each pair of groups; scaling for plots is left to the user; plots stay outside the package (script in the user docs only); the recommended residues PHE, TYR, TRP and MET are documented. | here |
 
 ### Hardening (security and robustness)
 
@@ -100,7 +101,10 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
   - [x] 6.5. `qm-etdac check <json>`: `Scheme.check()` reads and validates the inputs like a run, calculates and writes nothing; the three inputs named with the D28 terms (`validation.INPUT_LABELS`)
   - [x] 6.6. `qm-etdac-test`: built-in self-check (`selfcheck.py`, one hand-computed sample in memory, no files); `subprocess` no longer used in the package
   - [x] 6.7. Checkpoint (this file, test map in `docs/development.md`, private notes)
-- [ ] 6b. `etdac_editprinter` as functions; atom-range config
+- [x] 6b. `etdac_editprinter` as functions; atom-range config (D36)
+  - [x] 6b.1. `config.read_atom_config`: fragments, groups and pairs from a JSON file (example `tests/data/phe_tyr/atom_groups.json`); one JSON reader shared with `read_config`
+  - [x] 6b.2. `etdac_terms` and `fragment_sum` in `etdac_editprinter.py`; checked against the notebook loop (frozen in `tests/editprinter_reference.py`) on 52 samples; `crop_heatmap_byatm` removed
+  - [x] 6b.3. User docs: post-analysis and plotting sections in `docs/examplesrun.md`, example heatmap `docs/images/etdac_heatmap_f13.png`; `--help` points to the plotting section; checkpoint
 - [ ] 7. Vectorised `etdac_matrix` (was `ts_psb_acore_bvirt`; spec + failing test provided)
 - [ ] 8. ruff (incl. `S` security rules), then mypy, then pre-commit
 - [ ] 9. GitHub Actions CI: least-privilege token, SHA-pinned actions, hashed install, build + `twine check`; recompile the lock and fail on diff; `pip-audit` (proposed); test on the oldest and newest supported Python (3.11 and 3.14): a 3.12+-only f-string slipped in during 5c and was caught by hand
@@ -110,7 +114,6 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 ## Open questions
 
 - Add `pip-audit` (vulnerability scan of the lock file) to CI at step 9? Proposed, not yet decided.
-- At step 6b JSON format could be used for the atom-range config, based on `popmatrices/Bigscale/conditions_ETDAC.txt`.
 
 ## Future (not in 1.2.0)
 
