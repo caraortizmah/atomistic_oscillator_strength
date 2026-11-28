@@ -203,14 +203,14 @@ def _frames(hashes: list[str], case: dict[str, str]) -> tuple[dict, dict, dict]:
 def test_sample_missing_from_the_virtual_input_is_an_error_not_a_silent_drop() -> None:
     core, virt, osc = _frames(["f10", "f11"], CASE_A)
     del virt["f11"]  # before step 5d this sample silently disappeared from the results
-    with pytest.raises(InputError, match="hash 'f11' is missing from: virtual populations"):
+    with pytest.raises(InputError, match="hash 'f11' is missing from: virtual-MO populations"):
         Operations().etdac_batch(core, virt, osc)
 
 
 def test_sample_missing_from_the_core_input_is_an_error_not_a_key_error() -> None:
     core, virt, osc = _frames(["f10", "f11"], CASE_A)
     del core["f10"]
-    with pytest.raises(InputError, match="hash 'f10' is missing from: core populations"):
+    with pytest.raises(InputError, match="hash 'f10' is missing from: core-MO populations"):
         Operations().etdac_batch(core, virt, osc)
 
 
