@@ -122,12 +122,21 @@ def test_check_counts_the_samples_and_writes_nothing(project: Path) -> None:
     assert not (project / "etdac_outputs").exists()
 
 
+def test_check_counts_the_samples_of_a_smaller_set(project: Path) -> None:
+    """The count comes from the inputs: the first 10 entries of each list give 10, not the 52 of the full set."""
+    for name in LIST_FILES.values():
+        list_file = project / name
+        lines = list_file.read_text(encoding="utf-8").splitlines(keepends=True)
+        list_file.write_text("".join(lines[:10]), encoding="utf-8")
+    assert _scheme(project).check() == 10
+
+
 def test_check_applies_the_same_samples_rule(project: Path) -> None:
     """The cross-file rule of etdac_batch runs in check() too, although nothing is calculated."""
     virt_list = project / "resB_MOvirt_list.log"
     lines = virt_list.read_text(encoding="utf-8").splitlines(keepends=True)
     virt_list.write_text("".join(lines[:-1]), encoding="utf-8")  # the last sample removed
-    with pytest.raises(InputError, match="samples differ between inputs"):
+    with pytest.raises(InputError, match="samples differ between inputs: hash 'f61' is missing from: virtual-MO populations"):
         _scheme(project).check()
 
 

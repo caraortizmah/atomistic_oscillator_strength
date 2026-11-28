@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from .logging_setup import untrusted
-from .validation import check_same_hashes
+from .validation import INPUT_LABELS, check_same_hashes
 
 logger = logging.getLogger(__name__)
 
@@ -133,9 +133,7 @@ class Operations:
             InputError: the three inputs do not contain the same samples (ADR 0005); before
                 step 5d a sample missing from `virt` was silently dropped.
         """
-        check_same_hashes(
-            {"core populations": core, "virtual populations": virt, "oscillator strengths": etrans}
-        )
+        check_same_hashes(dict(zip(INPUT_LABELS, (core, virt, etrans))))
         if self.trim_core:
             trimmed = remove_noncontrb(core)
             for key in core:
