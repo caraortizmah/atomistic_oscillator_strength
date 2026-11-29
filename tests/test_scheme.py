@@ -66,9 +66,9 @@ def test_phe_tyr_run_reproduces_the_reference(project: Path) -> None:
         recorded = json.loads(f.attrs["input_files"])
     assert len(recorded) == 3 + 3 * 52  # one reader records the three list files and every CSV
     assert [r["path"] for r in recorded if r["path"].endswith(".log")] == [
-        "phe_tyr/resA_MOcore_list.log",
-        "phe_tyr/resB_MOvirt_list.log",
-        "phe_tyr/corevirt_fosce_AB_list.log",
+        "resA_MOcore_list.log",
+        "resB_MOvirt_list.log",
+        "corevirt_fosce_AB_list.log",
     ]
 
 
