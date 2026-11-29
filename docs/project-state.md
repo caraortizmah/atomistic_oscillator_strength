@@ -1,6 +1,6 @@
 # Project state: qm_etdac_calculator
 
-_Last updated: 2026-11-29 - Checkpoint 8 (ruff, mypy, pre-commit); steps 7 and 8 done_
+_Last updated: 2026-11-29 - Checkpoint 9 (CI); steps 7 to 9 done_
 
 ## How to resume
 
@@ -12,7 +12,7 @@ In case of assistance, this file serves as context for a prompt into a conversat
 
 ## Where we are
 
-- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) and step 8 (ruff, mypy, pre-commit) are committed too. Next: step 9 (CI).
+- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) step 8 (ruff, mypy, pre-commit) and step 9 (CI on Python 3.11 and 3.14) are committed too. Next: step 10 (docs cleanup and release), then 10a.
 - The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results exactly. `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
@@ -63,6 +63,7 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 | D35 | Messages: paths are shown complete (`untrusted_path`, up to 4096 characters, still escaped); the three inputs are named with the D28 terms (`validation.INPUT_LABELS`). | here |
 | D36 | Post-analysis (implements D9): fragments, atom groups and pairs in a JSON file (`config.read_atom_config`; two non-overlapping inclusive ranges, atoms counted from 0 as in the CSV files); `etdac_terms` returns raw sums per sample: A->B, B->A, A->A, B->B, inter = A->B + B->A, intra = A->A + B->B, total, and both directions and their sum for each pair of groups; scaling for plots is left to the user; plots stay outside the package (script in the user docs only); the recommended residues PHE, TYR, TRP and MET are documented. | here |
 | D37 | pre-commit hooks are local (`language: system`) and run the ruff and mypy from the hashed lock: one source of versions for the commit check, CI and the terminal; no unhashed downloads; no network at commit time (`docs/development.md`, section 2). | here |
+| D38 | One lock for all supported Python versions, compiled on the oldest (3.11) in a separate conda environment; CI checks that it installs and passes on 3.11 and 3.14 and that it matches `pyproject.toml`. A lock compiled on 3.14 pinned numpy 2.5, which needs Python 3.12 (`docs/development.md`, section 2). | here |
 
 ### Hardening (security and robustness)
 
@@ -108,7 +109,7 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
   - [x] 6b.3. User docs: post-analysis and plotting sections in `docs/examplesrun.md`, example heatmap `docs/images/etdac_heatmap_f13.png`; `--help` points to the plotting section; checkpoint
 - [x] 7. Vectorised `etdac_matrix` (was `ts_psb_acore_bvirt`; spec + failing test provided): matrix products; the loop kept as a frozen test reference at 1e-14; golden test at rtol 1e-12 (ADR 0002 revision); `docs/performance-and-scale.md`
 - [x] 8. ruff (E, F, W, I, S; line length 120; bin excluded), mypy on src (pandas and h5py imports ignored, one cast), pre-commit with local hooks running the locked tools (D37); the S rules found nothing in the package
-- [ ] 9. GitHub Actions CI: least-privilege token, SHA-pinned actions, hashed install, build + `twine check`; recompile the lock and fail on diff; `pip-audit` (proposed); test on the oldest and newest supported Python (3.11 and 3.14): a 3.12+-only f-string slipped in during 5c and was caught by hand Branch protection for `main` (Settings > Branches; existing classic rule: pull request required, 1 approval, owner can bypass): after the first CI run, tick 'Require status checks to pass before merging' and select the CI check. Decide then whether the owner may still bypass and whether 1 approval fits a single developer.
+- [x] 9. GitHub Actions CI (D38): Python 3.11 and 3.14; locked install, lock check, ruff, mypy, pytest with the golden tests, build + twine check (3.11); read-only token, actions pinned to commit SHAs. Branch protection on `main` now requires both CI jobs.
 - [ ] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first; release 1.2.0. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
 - [ ] 10a. Purpose audit before the release (D31): module docstrings open with their role for the calculation (step history moves to the ADRs and the CHANGELOG); user docs never need developer docs; developer docs cover security, modularity, extensibility and scaling/HPC; installs from PyPI; least privilege: ADR 0004 ends and the data root becomes the project folder itself, checked with the golden tests on `tests/data/phe_tyr/` (ADR 0007); delete `bin/manager_etdac.py` (kept until this audit; `tests/tester.sh` was deleted after step 6.6)
 
@@ -157,6 +158,7 @@ Grouped by topic, the calculation first.
 - Self-check: a test that gives `run_selfcheck()` a result with wrong atom labels and expects the clear message "atom labels differ" (survivor of the step 6.6 mutation check; without the guard the self-check still fails, but with a `KeyError` traceback). About 8 lines in `tests/test_selfcheck.py`.
 - Generic names in code and tests: the test data is Phe–Tyr, the variables are not. Fixtures and variables named after the test system (e.g. `phe_tyr_dir`) change slowly to generic names (e.g. `pairfrag_dir` or `pairmol_dir`; `molfrag1`, `molfrag2` for the two fragments). The data folder `tests/data/phe_tyr/` keeps its name, because it describes the data. Related: the `resA`/`resB` file names (Science and features).
 - Code checks beyond the 1.2.0 minimum: ruff rules B and UP, and `ruff format`; mypy with `pandas-stubs` (pinned with pandas) so type checks cover the calculation (about 5 errors to fix); strict mypy; type checks on tests.
+- Branch protection: decide whether the owner may still bypass the rule and whether 1 required approval fits a single developer; today I (the owner) bypasses it.
 - Migrate from pip-tools to uv; Docker image; n8n integration.
 - Unique output names or IDs instead of the fixed default `data_etdac_matrix` (to discuss).
 

@@ -77,6 +77,7 @@ project uses [Semantic Versioning](https://semver.org/).
 - `config.read_atom_config` (step 6b.1): the fragments and atom groups of the post-analysis from a JSON file instead of code: two fragments as inclusive, non-overlapping atom ranges `[first, last]`, named atom groups (subsets) and pairs of groups; atoms counted from 0 as in the input CSV files; names restricted to letters, digits and `_`. Same JSON rules as `read_config` (one shared reader). Example for the test data: `tests/data/phe_tyr/atom_groups.json`.
 - `docs/performance-and-scale.md` (step 7): time, memory and disk of runs from 100 to 1 000 000 samples (synthetic data in the real format, measured up to 10 000 samples and extrapolated beyond), the loop and the vectorised calculation for growing systems, and where the time of a run goes; linked from the README and `docs/development.md`.
 - Code checks: ruff (errors, imports, line length, S security rules) and mypy on the package, run before each commit by pre-commit with local hooks that use the locked versions; setup and emergency skip in `docs/development.md`, section 2.
+- CI (GitHub Actions) on Python 3.11 and 3.14: locked install, lock check, ruff, mypy, pytest including the golden tests, package build and twine check; one lock compiled on Python 3.11 for all supported versions.
 
 ### Changed
 
