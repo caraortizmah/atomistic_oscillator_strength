@@ -222,9 +222,9 @@ def _read(tree: dict[str, Path], *lines: str) -> list[ResolvedEntry]:
 # --- accepted ------------------------------------------------------------------------
 
 
-#def test_default_data_root_is_the_parent_of_the_logs_folder(tree: dict[str, Path]) -> None:
-#    """ADR 0004, until newFY_1-26 is renamed."""
-#    assert default_data_root(tree["logs"]) == tree["root"].resolve()
+def test_default_data_root_is_the_logs_folder(tree: dict[str, Path]) -> None:
+    """ADR 0008: the data root is the project (logs) folder itself, not its parent."""
+    assert default_data_root(tree["logs"]) == tree["logs"].resolve()
 
 
 def test_relative_path_inside_the_logs_folder(tree: dict[str, Path]) -> None:

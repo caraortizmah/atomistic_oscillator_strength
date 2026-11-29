@@ -280,7 +280,7 @@ def default_data_root(logs_path: Path | str) -> Path:
         InputError: the logs folder does not exist.
     """
     try:
-        return Path(logs_path).resolve(strict=True).parent
+        return Path(logs_path).resolve(strict=True)
     except (OSError, RuntimeError):
         raise InputError(f"logs folder not found: {untrusted_path(logs_path)}") from None
 
