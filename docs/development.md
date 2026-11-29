@@ -89,12 +89,19 @@ The same checks run in CI (`.github/workflows/ci.yml`) on every push and pull re
 
 ### Updating the lock file
 
-After changing dependencies in `pyproject.toml`, compile the lock with Python 3.11 (a separate conda environment, created once) and sync your `.venv`:
+After changing dependencies in `pyproject.toml`, compile the lock with Python 3.11 and sync your `.venv`. `.venv` is for development; a separate conda environment (here `etdac-lock`) only provides Python 3.11 for compiling the lock. Keep one environment active at a time, or the shell may run the tool of the other one (the lock header then says the wrong Python version).
 
 ```bash
-conda create -n etdac-lock python=3.11 pip-tools   # once
-conda run -n etdac-lock pip-compile --extra dev --generate-hashes --allow-unsafe --strip-extras \
+deactivate                                          # leave .venv, if it is active
+conda create -n etdac-lock python=3.11              # once
+conda activate etdac-lock
+python -m pip install pip-tools==7.7.0              # once; the version the lock pins
+python --version                                    # must say 3.11.x
+python -m piptools compile --extra dev --generate-hashes --allow-unsafe --strip-extras \
     -o requirements-dev.txt pyproject.toml
+head -3 requirements-dev.txt                        # line 2: "with Python 3.11"
+conda deactivate
+source .venv/bin/activate
 pip-sync requirements-dev.txt && python3 -m pip install --no-deps -e .
 ```
 
