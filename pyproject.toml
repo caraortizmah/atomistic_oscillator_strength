@@ -88,6 +88,14 @@ select = ["E", "F", "W", "I", "S"]
 "tests/*" = ["S101"]
 "tests/editprinter_reference.py" = ["S101", "E731", "W291", "W293"]
 
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["h5py.*", "pandas.*"]
+ignore_missing_imports = true
+
 [tool.coverage.run]
 source = ["qm_etdac_calculator"]
 omit = ["*/tests/*", "*/test_*.py"]
