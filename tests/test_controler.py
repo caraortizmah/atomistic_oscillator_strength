@@ -197,7 +197,12 @@ def tree(tmp_path: Path) -> dict[str, Path]:
     root = tmp_path / "root"
     for folder in (root / "logs" / "inputs", root / "data", root / "folder", tmp_path / "root2", tmp_path / "outside"):
         folder.mkdir(parents=True)
-    for file in (root / "logs" / "inputs" / "a.csv", root / "data" / "b.csv", tmp_path / "root2" / "x.csv", tmp_path / "outside" / "c.csv"):
+    for file in (
+        root / "logs" / "inputs" / "a.csv",
+        root / "data" / "b.csv",
+        tmp_path / "root2" / "x.csv",
+        tmp_path / "outside" / "c.csv",
+    ):
         file.write_text("x\n")
     (root / "link_in").symlink_to(root / "data" / "b.csv")
     (root / "link_out").symlink_to(tmp_path / "outside" / "c.csv")
@@ -399,7 +404,13 @@ def _load(tree: dict[str, Path], content: bytes) -> pd.DataFrame:
 
 @pytest.mark.parametrize(
     "content",
-    [b"x\n", b"", b"atom,sym,lvl,7\n1,C,s,60.0\n", b"num-1;sym;lvl;7\n1;C;s;60.0\n", b"num-1,sym,lvl,7\n1,C,s,60.0,1\n"],
+    [
+        b"x\n",
+        b"",
+        b"atom,sym,lvl,7\n1,C,s,60.0\n",
+        b"num-1;sym;lvl;7\n1;C;s;60.0\n",
+        b"num-1,sym,lvl,7\n1,C,s,60.0,1\n",
+    ],
 )
 def test_broken_csv_is_an_input_error_naming_sample_and_file(tree: dict[str, Path], content: bytes) -> None:
     """Before step 5d these raised raw pandas TypeError / ValueError / ParserError."""
@@ -660,7 +671,9 @@ def test_a_file_that_changed_between_two_reads_is_recorded_twice(tree: dict[str,
     assert [r.path for r in controler.inputs_read] == ["logs/list.log", "logs/inputs/a.csv", "logs/inputs/a.csv"]
 
 
-def test_recorded_hash_is_of_the_bytes_that_were_checked(tree: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+def test_recorded_hash_is_of_the_bytes_that_were_checked(
+    tree: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """TOCTOU: the file is swapped right after it is read; the record still describes what was used."""
     import qm_etdac_calculator.gate_controler as gate
 

@@ -18,13 +18,13 @@ import h5py
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import POP_INDEX, OSC_INDEX, REFERENCE_H5
 
 import notebook_reference as nb
+from conftest import OSC_INDEX, POP_INDEX, REFERENCE_H5
+from qm_etdac_calculator import __version__
 from qm_etdac_calculator.errors import OutputError
 from qm_etdac_calculator.etdac_operations import Operations
 from qm_etdac_calculator.gate_controler import Controler, InputRecord, default_data_root
-from qm_etdac_calculator import __version__
 from qm_etdac_calculator.outputs import DEFAULT_STEM, OutputPaths, prepare_outputs, write_etdac_h5
 
 STEM = DEFAULT_STEM
@@ -103,7 +103,9 @@ def test_valid_stems_are_accepted(tmp_path: Path, stem: str) -> None:
 # --- rotation ----------------------------------------------------------------------------
 
 
-def test_existing_result_is_kept_as_oldversion1_with_one_warning(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+def test_existing_result_is_kept_as_oldversion1_with_one_warning(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
     _touch(tmp_path, f"{STEM}.h5")
     prepare_outputs(tmp_path)
     assert _names(tmp_path) == {f"{STEM}_oldversion1.h5"}
@@ -116,7 +118,9 @@ def test_existing_result_is_kept_as_oldversion1_with_one_warning(tmp_path: Path,
     assert "check that this is the right output folder" in warnings[0]
 
 
-def test_result_and_log_are_rotated_as_a_pair_with_one_warning(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+def test_result_and_log_are_rotated_as_a_pair_with_one_warning(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
     _touch(tmp_path, f"{STEM}.h5", f"{STEM}.log")
     prepare_outputs(tmp_path)
     assert _names(tmp_path) == {f"{STEM}_oldversion1.h5", f"{STEM}_oldversion1.log"}
@@ -147,7 +151,8 @@ def test_pair_shares_one_number_counted_over_both_extensions(tmp_path: Path) -> 
 
 def test_existing_oldversions_are_never_touched(tmp_path: Path) -> None:
     _touch(tmp_path, f"{STEM}.h5", f"{STEM}_oldversion1.h5", f"{STEM}_oldversion1.log")
-    before = {name: (tmp_path / name).stat().st_mtime_ns for name in (f"{STEM}_oldversion1.h5", f"{STEM}_oldversion1.log")}
+    names = (f"{STEM}_oldversion1.h5", f"{STEM}_oldversion1.log")
+    before = {name: (tmp_path / name).stat().st_mtime_ns for name in names}
     prepare_outputs(tmp_path)
     for name, mtime in before.items():
         assert (tmp_path / name).read_text() == name
@@ -232,7 +237,11 @@ def _assert_same_content(actual: Path, expected: Path, rtol: float | None = None
             assert np.array_equal(got[name]["records"][index_field], want[name]["records"][index_field]), name
             for field in value_fields:
                 np.testing.assert_allclose(
-                    got[name]["records"][field], want[name]["records"][field], rtol=rtol, atol=0, err_msg=f"{name} {field}"
+                    got[name]["records"][field],
+                    want[name]["records"][field],
+                    rtol=rtol,
+                    atol=0,
+                    err_msg=f"{name} {field}",
                 )
         assert got[name]["compression"] == want[name]["compression"] == "gzip", name
         assert got[name]["attrs"] == want[name]["attrs"], name

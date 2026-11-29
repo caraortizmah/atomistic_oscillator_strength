@@ -197,8 +197,14 @@ def test_the_atom_config_shares_the_json_rules(tmp_path: Path) -> None:
         ({"pairs": [["PHE_ring"]]}, "each pair must name two different groups"),
         ({"pairs": [["PHE_ring", "PHE_ring"]]}, "each pair must name two different groups"),
         ({"pairs": [["PHE_ring", "TRP_ring"]]}, "unknown group 'TRP_ring'"),
-        ({"pairs": [["PHE_ring", "TYR_ring"], ["PHE_ring", "TYR_ring"]]}, "pair 'PHE_ring', 'TYR_ring' is listed twice"),
-        ({"pairs": [["PHE_ring", "TYR_ring"], ["TYR_ring", "PHE_ring"]]}, "pair 'TYR_ring', 'PHE_ring' is listed twice"),
+        (
+            {"pairs": [["PHE_ring", "TYR_ring"], ["PHE_ring", "TYR_ring"]]},
+            "pair 'PHE_ring', 'TYR_ring' is listed twice",
+        ),
+        (
+            {"pairs": [["PHE_ring", "TYR_ring"], ["TYR_ring", "PHE_ring"]]},
+            "pair 'TYR_ring', 'PHE_ring' is listed twice",
+        ),
     ],
 )
 def test_atom_config_rules(tmp_path: Path, changes: dict[str, object], message: str) -> None:

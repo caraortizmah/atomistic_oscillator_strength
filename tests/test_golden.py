@@ -11,9 +11,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from conftest import OSC_INDEX, POP_INDEX, REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 
 import notebook_reference as nb
+from conftest import OSC_INDEX, POP_INDEX, REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 from qm_etdac_calculator.etdac_operations import Operations
 
 EXPECTED_HASHES = [f"f{i}" for i in range(10, 62)]

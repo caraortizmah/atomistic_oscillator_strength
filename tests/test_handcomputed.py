@@ -15,8 +15,8 @@ import logging
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import OSC_INDEX, POP_INDEX, frame_from_csv
 
+from conftest import OSC_INDEX, POP_INDEX, frame_from_csv
 from qm_etdac_calculator.errors import InputError
 from qm_etdac_calculator.etdac_operations import Operations, etdac_matrix, nonzero_mo_matrix, remove_noncontrb
 
@@ -141,7 +141,8 @@ def test_inputs_are_not_modified() -> None:
     core = {"s1": frame_from_csv(CASE_B["core"], POP_INDEX)}
     virt = {"s1": frame_from_csv(CASE_B["virt"], POP_INDEX)}
     osc = {"s1": frame_from_csv(CASE_B["osc"], OSC_INDEX)}
-    before = {name: {k: v.copy(deep=True) for k, v in d.items()} for name, d in (("core", core), ("virt", virt), ("osc", osc))}
+    inputs = (("core", core), ("virt", virt), ("osc", osc))
+    before = {name: {k: v.copy(deep=True) for k, v in d.items()} for name, d in inputs}
     Operations().etdac_batch(core, virt, osc)
     for name, d in (("core", core), ("virt", virt), ("osc", osc)):
         pd.testing.assert_frame_equal(d["s1"], before[name]["s1"], check_exact=True, obj=name)

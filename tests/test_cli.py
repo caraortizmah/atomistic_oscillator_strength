@@ -13,8 +13,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from conftest import REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 
+from conftest import REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 from qm_etdac_calculator import Scheme
 from qm_etdac_calculator.cli import main
 from qm_etdac_calculator.logging_setup import PACKAGE_LOGGER
@@ -164,7 +164,9 @@ def test_check_passes_without_writing(project: Path, tmp_path: Path, capsys: pyt
     assert not (project / "etdac_outputs").exists()
 
 
-def test_check_with_a_broken_input_is_one_line(project: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_check_with_a_broken_input_is_one_line(
+    project: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     assert main(["check", str(_config(tmp_path, project, virtpop="missing.log"))]) == 1
     err = capsys.readouterr().err
     assert "ERROR: list file not found" in err

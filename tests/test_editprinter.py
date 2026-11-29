@@ -12,9 +12,9 @@ from types import MappingProxyType
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import REFERENCE_H5, read_etdac_h5
 
 import editprinter_reference as ref
+from conftest import REFERENCE_H5, read_etdac_h5
 from qm_etdac_calculator.config import AtomConfig, Fragment, read_atom_config
 from qm_etdac_calculator.etdac_editprinter import etdac_terms, fragment_sum
 
@@ -61,7 +61,8 @@ def test_intra_is_within_the_fragments_not_the_rest_of_the_total() -> None:
 
 def test_without_pairs_only_the_fragment_terms_are_reported() -> None:
     config = AtomConfig(fragments=CONFIG.fragments, groups=MappingProxyType({}), pairs=())
-    assert list(etdac_terms({"s1": MATRIX}, config).columns) == ["A->B", "B->A", "A->A", "B->B", "inter", "intra", "total"]
+    expected = ["A->B", "B->A", "A->A", "B->B", "inter", "intra", "total"]
+    assert list(etdac_terms({"s1": MATRIX}, config).columns) == expected
 
 
 def test_atoms_missing_from_a_matrix_contribute_nothing() -> None:

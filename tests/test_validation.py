@@ -6,11 +6,11 @@ values are written as escape sequences, so this file stays plain ASCII.
 
 from __future__ import annotations
 
+import logging
+
 import pytest
 
 from qm_etdac_calculator.errors import InputError
-import logging
-
 from qm_etdac_calculator.validation import (
     INPUT_LABELS,
     check_csv_structure,
@@ -133,7 +133,8 @@ def test_oscillator_structure_errors(text: str) -> None:
 
 @pytest.mark.parametrize(
     "label",
-    ["7a", "-7", "7.0", "", "+7", "0x7", " 7", "\u0667", "\uff17"],  # last two: Arabic-Indic and full-width 7 (\d would accept them)
+    # last two: Arabic-Indic and full-width 7 (\d would accept them)
+    ["7a", "-7", "7.0", "", "+7", "0x7", " 7", "\u0667", "\uff17"],
 )
 def test_mo_labels_must_be_non_negative_integers(label: str) -> None:
     with pytest.raises(InputError, match="CSV line 1: "):
@@ -163,7 +164,9 @@ def test_rows_must_have_as_many_fields_as_the_header(row: str, found: int) -> No
         check_csv_structure(_rows(f"num-1,sym,lvl,7\n{row}"), "population", WHERE)
 
 
-@pytest.mark.parametrize("text", ["num-1, sym,lvl,7\n1,C,s,60.0", "num-1,sym,lvl,7\n1,C ,s,60.0", "num-1,sym,lvl,7\n1,C,s, 60.0"])
+@pytest.mark.parametrize(
+    "text", ["num-1, sym,lvl,7\n1,C,s,60.0", "num-1,sym,lvl,7\n1,C ,s,60.0", "num-1,sym,lvl,7\n1,C,s, 60.0"]
+)
 def test_spaces_around_cells_are_rejected_with_an_explanation(text: str) -> None:
     with pytest.raises(InputError) as excinfo:
         check_csv_structure(_rows(text), "population", WHERE)
@@ -308,7 +311,8 @@ def test_population_sum_within_rounding_tolerance_warns_at_the_edge(
     warnings = _warnings(caplog)
     assert len(warnings) == 1
     assert warnings[0].startswith(WHERE + ": ")
-    assert "1 MO column(s) add up to more than 100 % but within the rounding tolerance of 102.5 % (at the edge" in warnings[0]
+    expected = "1 MO column(s) add up to more than 100 % but within the rounding tolerance of 102.5 % (at the edge"
+    assert expected in warnings[0]
     assert "beyond" not in warnings[0]
 
 
@@ -317,7 +321,8 @@ def test_population_sum_beyond_rounding_tolerance_warns(caplog: pytest.LogCaptur
     check_csv_values(_column("60.0", "42.6"), "population", WHERE)
     warnings = _warnings(caplog)
     assert len(warnings) == 1
-    assert "1 MO column(s) add up to more than 102.5 %, beyond the rounding tolerance (first: column 7, sum 102.60)" in warnings[0]
+    expected = "1 MO column(s) add up to more than 102.5 %, beyond the rounding tolerance (first: column 7, sum 102.60)"
+    assert expected in warnings[0]
     assert "at the edge" not in warnings[0]
 
 

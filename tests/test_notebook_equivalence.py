@@ -11,9 +11,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import OSC_INDEX, POP_INDEX, assert_etdac_equal
 
 import notebook_reference as nb
+from conftest import OSC_INDEX, POP_INDEX, assert_etdac_equal
 from qm_etdac_calculator.etdac_operations import Operations, etdac_matrix
 
 SEEDS = range(5)

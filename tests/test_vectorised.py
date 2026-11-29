@@ -12,9 +12,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from conftest import OSC_INDEX, POP_INDEX
 
 import loop_reference
+from conftest import OSC_INDEX, POP_INDEX
 from qm_etdac_calculator import Controler, default_data_root
 from qm_etdac_calculator.etdac_operations import TEXT_COLUMNS, etdac_matrix, remove_noncontrb
 
@@ -52,7 +52,9 @@ def test_vectorised_equals_the_loop_on_a_large_system_with_unshared_mos() -> Non
     virt_mos = list(range(1000, 1000 + n_virt_mos))
     core = pd.DataFrame(rng.random((n_core_atoms, n_core_mos)) * 100, index=range(n_core_atoms), columns=core_mos)
     osc = pd.DataFrame(rng.random((n_virt_mos, n_core_mos - 20)), index=virt_mos, columns=core_mos[20:])
-    virt = pd.DataFrame(rng.random((n_atoms, n_virt_mos - 50)) * 10, index=range(n_atoms), columns=[str(m) for m in virt_mos[50:]])
+    virt = pd.DataFrame(
+        rng.random((n_atoms, n_virt_mos - 50)) * 10, index=range(n_atoms), columns=[str(m) for m in virt_mos[50:]]
+    )
     transition, etdac = etdac_matrix(core, virt, osc, return_transition=True)
     loop_transition, loop_etdac = loop_reference.etdac_matrix(core, virt, osc, return_transition=True)
     _assert_same(transition, loop_transition, LARGE_RTOL)

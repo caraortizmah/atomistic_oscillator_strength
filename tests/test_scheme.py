@@ -16,8 +16,8 @@ from pathlib import Path
 import h5py
 import pandas as pd
 import pytest
-from conftest import REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 
+from conftest import REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 from qm_etdac_calculator import ConfigMan, InputError, Operations, Scheme
 
 LIST_FILES = {
@@ -41,7 +41,8 @@ def _scheme(logs: Path, **options: Operations) -> Scheme:
 
 def _files(root: Path) -> dict[str, str]:
     """Every file below root, with the SHA-256 of its content."""
-    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()}
+    files = (p for p in root.rglob("*") if p.is_file())
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 
 def test_prepare_outputs_uses_etdac_outputs_in_the_logs_folder_and_writes_nothing(project: Path) -> None:
@@ -136,7 +137,8 @@ def test_check_applies_the_same_samples_rule(project: Path) -> None:
     virt_list = project / "resB_MOvirt_list.log"
     lines = virt_list.read_text(encoding="utf-8").splitlines(keepends=True)
     virt_list.write_text("".join(lines[:-1]), encoding="utf-8")  # the last sample removed
-    with pytest.raises(InputError, match="samples differ between inputs: hash 'f61' is missing from: virtual-MO populations"):
+    message = "samples differ between inputs: hash 'f61' is missing from: virtual-MO populations"
+    with pytest.raises(InputError, match=message):
         _scheme(project).check()
 
 

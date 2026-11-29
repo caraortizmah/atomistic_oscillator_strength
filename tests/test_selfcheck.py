@@ -10,13 +10,13 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import OSC_INDEX, POP_INDEX, frame_from_csv
-from test_handcomputed import CASE_B
 
 import notebook_reference as nb
+from conftest import OSC_INDEX, POP_INDEX, frame_from_csv
 from qm_etdac_calculator import __version__, selfcheck
 from qm_etdac_calculator.cli import run_qm_etdac_test
 from qm_etdac_calculator.etdac_operations import Operations
+from test_handcomputed import CASE_B
 
 
 def test_selfcheck_passes() -> None:
