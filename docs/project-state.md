@@ -1,6 +1,6 @@
 # Project state: qm_etdac_calculator
 
-_Last updated: 2026-11-29 - Checkpoint 9 (CI); steps 7 to 9 done_
+_Last updated: 2026-11-29 - Release 1.2.0; steps 0 to 10b done_
 
 ## How to resume
 
@@ -12,7 +12,7 @@ In case of assistance, this file serves as context for a prompt into a conversat
 
 ## Where we are
 
-- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) step 8 (ruff, mypy, pre-commit) and step 9 (CI on Python 3.11 and 3.14) are committed too. Next: step 10 (docs cleanup and release), then 10a.
+- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) step 8 (ruff, mypy, pre-commit) and step 9 (CI on Python 3.11 and 3.14) are committed too. Step 10 (docs) and step 10a (purpose audit, data root = project folder) are committed too. Step 10b: release 1.2.0 (tag `v1.2.0`). Next: the Future list, priority 1 first.
 - The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results exactly. `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
@@ -70,7 +70,8 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 | ID  | Decision | Record |
 |-----|----------|--------|
 | D3  | Filesystem policy: strict data root, outputs only in `etdac_outputs/`, nothing overwritten. | ADR 0003 |
-| D3a | Default data root temporarily widened to the parent of the logs folder (rule stays strict) until `newFY_1-26` is renamed; ends before the PyPI release (ADR 0007). | ADR 0004 |
+| D3a | Default data root temporarily widened to the parent of the logs folder (rule stays strict) until `newFY_1-26` is renamed; ends before the PyPI release (ADR 0007). Ended in step 10a: superseded by ADR 0008 (D39). | ADR 0004 |
+| D39 | Data root is the project folder itself (ends D3a): a list file can read only inside the folder that holds it; no lateral movement to sibling folders; `--data-root` unexposed until the HPC work. | ADR 0008 |
 | D17 | Input validation: allowlist, fail closed; warnings for populations > 100 % and for MO sums > 100 % (two levels: "at the edge" up to 102.5 %, "beyond rounding tolerance" above). Size limits fixed for now. Required tests (negative + boundary pairs) listed in the ADR. Context-aware output encoding and CSV/formula injection documented as security examples. | ADR 0005 |
 | D20 | List-file reading: strict structure, tolerated editing leftovers always reported (BOM, `\r\n`/`\r`, mixed `\n`+`\r\n`, blank lines, spaces inside paths); lone `\r` mixed with other endings, control/invisible characters and duplicate hashes are errors; the whole list is checked before any CSV is opened; format errors point to `docs/input-format.md`. | ADR 0005 |
 | D21 | CSV reading in three stages: the bytes are read once (no gap between check and parse: TOCTOU), the raw text is checked (same line rules as list files, plain split on commas, no quoting, no spaces around cells, exact header, unique integer labels, rows as long as the header), and only then pandas parses the checked text exactly as the notebook did. Every problem is an `InputError` naming list file, line, hash and CSV file. | ADR 0005 |
@@ -110,9 +111,9 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 - [x] 7. Vectorised `etdac_matrix` (was `ts_psb_acore_bvirt`; spec + failing test provided): matrix products; the loop kept as a frozen test reference at 1e-14; golden test at rtol 1e-12 (ADR 0002 revision); `docs/performance-and-scale.md`
 - [x] 8. ruff (E, F, W, I, S; line length 120; bin excluded), mypy on src (pandas and h5py imports ignored, one cast), pre-commit with local hooks running the locked tools (D37); the S rules found nothing in the package
 - [x] 9. GitHub Actions CI (D38): Python 3.11 and 3.14; locked install, lock check, ruff, mypy, pytest with the golden tests, build + twine check (3.11); read-only token, actions pinned to commit SHAs. Branch protection on `main` now requires both CI jobs.
-- [ ] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
-- [ ] 10a. Purpose audit before the release (D31): module docstrings open with their role for the calculation (step history moves to the ADRs and the CHANGELOG); user docs never need developer docs; developer docs cover security, modularity, extensibility and scaling/HPC; installs from PyPI; least privilege: ADR 0004 ends and the data root becomes the project folder itself, checked with the golden tests on `tests/data/phe_tyr/` (ADR 0007); delete `bin/manager_etdac.py` (kept until this audit; `tests/tester.sh` was deleted after step 6.6)
-- [ ] 10b. Release 1.2.0, after the 10a audit (decision 32 of step 10): version `1.2.0` in `__init__.py` and in the self-check line of `docs/examplesrun.md`; CHANGELOG `[Unreleased]` -> `[1.2.0] - date`; tag `v1.2.0` and GitHub release.
+- [x] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
+- [x] 10a. Purpose audit (D31): module docstrings open with their role in the calculation, step history removed; user docs need no developer docs (checked); developer docs cover security (section 5), modularity (section 1) and scaling/HPC (section 6); ADR 0004 ended, data root = project folder (D39, ADR 0008), golden values unchanged; `bin/manager_etdac.py` deleted. Not published to PyPI in 1.2.0 (Future); unused notebook helpers kept (Future).
+- [x] 10b. Release 1.2.0, after the 10a audit (decision 32 of step 10): version `1.2.0` in `__init__.py` and in the self-check line of `docs/examplesrun.md`; CHANGELOG `[Unreleased]` -> `[1.2.0] - date`; tag `v1.2.0` and GitHub release.
 
 ## Open questions
 
@@ -143,8 +144,8 @@ Grouped by topic, the calculation first.
   cluster), configured by the user, never guessed. Work stays inside the authorized paths:
   if code or temporary files must move, they go to a temporary working area *inside* the
   same authorized path, never elsewhere. Same philosophy as ADR 0003/0004: least privilege,
-  no lateral movement between folders. Needs its own ADR (supersedes the data-root default
-  of ADR 0004 together with the `newFY_1-26` rename).
+  no lateral movement between folders. Needs its own ADR
+  (builds on ADR 0008: the default data root is the project folder).
 - **Priority 1 for the next release, together with the HPC item: clean up `popmatrices/`.** `popmatrices/newFY_1-26/` does not survive: the notebook data moves to the part of the repository where it belongs, and `popmatrices/` stays only as a pointer (a short README saying where to go instead). Notebook paths that are still active are checked and moved first. This removes the reason for ADR 0004 (the Bigscale list files reaching `../newFY_1-26/`); until then the strict data root of ADR 0007 rejects those list files in the command, not in the notebooks.
 - Publishing outputs with hard links (`os.link`) needs a filesystem that supports them (not FAT, not some network mounts); check on cluster filesystems together with the HPC work (ADR 0003).
 - Hashes unique across all list files of one system (replaces the temporary hash policy of 1.2.0, ADR 0005). A large system can be split into many list files (e.g. 1 000 000 samples in 100 files); a hash must then be unique across all of them, not only within one list file, and hashes will be longer than the 9 characters recommended now. Needs a revision of ADR 0005 together with the design of multi-file runs.
@@ -160,6 +161,9 @@ Grouped by topic, the calculation first.
 - Generic names in code and tests: the test data is Phe–Tyr, the variables are not. Fixtures and variables named after the test system (e.g. `phe_tyr_dir`) change slowly to generic names (e.g. `pairfrag_dir` or `pairmol_dir`; `molfrag1`, `molfrag2` for the two fragments). The data folder `tests/data/phe_tyr/` keeps its name, because it describes the data. Related: the `resA`/`resB` file names (Science and features).
 - Code checks beyond the 1.2.0 minimum: ruff rules B and UP, and `ruff format`; mypy with `pandas-stubs` (pinned with pandas) so type checks cover the calculation (about 5 errors to fix); strict mypy; type checks on tests.
 - Branch protection: decide whether the owner may still bypass the rule and whether 1 required approval fits a single developer; today I (the owner) bypasses it.
+- Unused notebook helpers at the end of `etdac_operations.py` (`selecting_atm_matrix`, `crop_by_loewdin_p`, `cropping_matrix`): keep them as documented, tested operations, or delete them (they stay in the notebooks and in git history).
+- Publish to PyPI: test.pypi.org first, then PyPI (CI already builds the package and passes `twine check`).
+- Source archive (`.tar.gz`) before publishing to PyPI: setuptools adds `tests/test_*.py` by default, but not `conftest.py`, the reference modules or `tests/data/`, so those tests cannot run from the archive. Either include the tests completely or leave them out (e.g. with a `MANIFEST.in`).
 - Migrate from pip-tools to uv; Docker image; n8n integration.
 - Unique output names or IDs instead of the fixed default `data_etdac_matrix` (to discuss).
 

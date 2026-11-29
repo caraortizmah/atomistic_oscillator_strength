@@ -36,7 +36,7 @@ To set up a development environment (locked dependencies, tests), see [developme
 python3 -c "from importlib.metadata import version; print(version('qm_etdac_calculator'))"
 ```
 
-Expected output: the installed version, e.g. `1.2.0.dev0`.
+Expected output: the installed version, e.g. `1.2.0`.
 
 Then check that the installation calculates correctly:
 
@@ -48,7 +48,13 @@ Expected output: `self-check passed`. It calculates one small hand-computed samp
 
 ## Run
 
-The `qm-etdac` command is being completed for release 1.2.0 ([examplesrun.md](examplesrun.md)). Until then, run the calculation from Python as shown in the [README](../README.md#run).
+Go to your project folder (the folder with your three list files) and run the calculation:
+
+```bash
+qm-etdac noauto --list-input F1 F2 F3
+```
+
+`F1`, `F2` and `F3` are the names of your three list files, in this order: core-MO populations, virtual-MO populations, core-electron transition intensities. For example, with the Phe–Tyr data shipped in the repository (in `tests/data/phe_tyr`): `qm-etdac noauto --list-input resA_MOcore_list.log resB_MOvirt_list.log corevirt_fosce_AB_list.log`. All modes, options and a full example: [examplesrun.md](examplesrun.md).
 
 ## Troubleshooting
 
