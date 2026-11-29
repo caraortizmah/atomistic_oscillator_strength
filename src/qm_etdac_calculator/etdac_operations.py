@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from typing import cast
 
 import pandas as pd
 
@@ -162,10 +163,13 @@ class Operations:
             core = trimmed
         result: dict[str, pd.DataFrame] = {}
         for key in virt:
-            matrix = etdac_matrix(
-                core[key].drop(columns=TEXT_COLUMNS),
-                virt[key].drop(columns=TEXT_COLUMNS),
-                etrans[key],
+            matrix = cast(
+                pd.DataFrame,  # return_transition=False: one frame, not a pair
+                etdac_matrix(
+                    core[key].drop(columns=TEXT_COLUMNS),
+                    virt[key].drop(columns=TEXT_COLUMNS),
+                    etrans[key],
+                ),
             )
             matrix.index.name = "core-atom"
             matrix.columns.name = "virtual-atom"
