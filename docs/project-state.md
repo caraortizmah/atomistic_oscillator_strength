@@ -114,7 +114,7 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 
 ## Open questions
 
-- Add `pip-audit` (vulnerability scan of the lock file) to CI at step 9? Proposed, not yet decided.
+- None.
 
 ## Future (not in 1.2.0)
 
@@ -149,8 +149,9 @@ Grouped by topic, the calculation first.
 
 ### Engineering
 
-- CI must handle one lock file per Python version (the lock is compiled for one interpreter); decide at step 9.
-- pandas lower bound (>= 2.1) is untested; the golden check passed on pandas 3.0. Test minimum versions in CI at step 9.
+- One lock per Python version: not needed for now. The single lock, compiled on 3.11, installs and passes on 3.11 and 3.14 (step 9). Revisit if a dependency drops 3.11 or needs version-specific pins.
+- Declared minimum versions (pandas >= 2.1, numpy >= 1.26) are untested; CI tests the locked versions (pandas 3.1, numpy 2.4). Testing the minimums needs a second lock.
+- `pip-audit` in CI: scan the lock for known vulnerabilities (the hashed lock already pins exact files); useful once releases are regular.
 - Rename `newFY_1-26`, then expose `--data-root`: superseded by the `popmatrices/` clean-up (Scale and HPC, priority 1); authorized folders outside the project belong to the HPC design.
 - Delete the `workshop_tester` branch (not need it anymore).
 - Self-check: a test that gives `run_selfcheck()` a result with wrong atom labels and expects the clear message "atom labels differ" (survivor of the step 6.6 mutation check; without the guard the self-check still fails, but with a `KeyError` traceback). About 8 lines in `tests/test_selfcheck.py`.

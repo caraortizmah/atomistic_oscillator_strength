@@ -72,7 +72,7 @@ python3 -m pip install --no-deps -e .
 ```
 
 - All build configuration and dependencies are declared in `pyproject.toml` (PEP 621). There is no `setup.py` or `requirements.txt`. Any folder name matching `venv*/` or `.venv*/` is ignored by git.
-- `requirements-dev.txt` is a hashed lock file generated from `pyproject.toml` with pip-tools (ADR 0001). It installs exactly the recorded versions, and pip refuses any download whose hash does not match. It contains numpy, pandas, h5py (runtime), pytest and pytest-cov (testing), ruff and mypy (checks before each commit and in CI), pre-commit (runs them) and pip-tools (to regenerate the lock file).
+- `requirements-dev.txt` is a hashed lock file generated from `pyproject.toml` with pip-tools (ADR 0001). It installs exactly the recorded versions, and pip refuses any download whose hash does not match. It contains numpy, pandas, h5py (runtime), pytest and pytest-cov (testing), ruff and mypy (checks before each commit and in CI), pre-commit (runs them), build and twine (build the package and check it before a release) and pip-tools (to regenerate the lock file).
 - `--no-deps -e .` installs the package in editable mode without dependencies, because they already came from the lock file.
 
 ### Checks before each commit (pre-commit)
@@ -83,19 +83,22 @@ The hooks in `.pre-commit-config.yaml` are local (`language: system`): they run 
 
 What this affects: the hooks need the project's `.venv` active (or `ruff` and `mypy` on the `PATH`) when you commit. If a commit fails with "Executable `ruff` not found" (or `mypy`), activate the environment (`source .venv/bin/activate`) or rebuild it with `scripts/dev-setup.sh`. Commits from a graphical git client may not see the environment; commit from a terminal with `.venv` active. After changing ruff or mypy versions, recompile the lock (below); the hooks follow automatically.
 
+The same checks run in CI (`.github/workflows/ci.yml`) on every push and pull request, on Python 3.11 and 3.14: the locked install, ruff, mypy and pytest (including the golden tests); on 3.11 also the lock check (below) and the package build with `twine check`. The workflow token can only read the repository, and the actions are pinned to commit SHAs.
+
 `git commit --no-verify` skips the checks. Use it only when the checks cannot run or fail for a reason unrelated to your change, for example: `.venv` is broken and you need to save your work before rebuilding it; a new ruff or mypy version reports errors in code you did not touch; or you want to save unfinished work on a personal branch before stopping for the day. It is not for getting past a real problem the checks found in your own change: fix those lines instead. Skipping is local only: CI runs the same checks on every push and pull request, so a skipped check is still caught there.
 
 ### Updating the lock file
 
-After changing dependencies in `pyproject.toml`:
+After changing dependencies in `pyproject.toml`, compile the lock with Python 3.11 (a separate conda environment, created once) and sync your `.venv`:
 
 ```bash
-pip-compile --extra dev --generate-hashes --allow-unsafe --strip-extras \
+conda create -n etdac-lock python=3.11 pip-tools   # once
+conda run -n etdac-lock pip-compile --extra dev --generate-hashes --allow-unsafe --strip-extras \
     -o requirements-dev.txt pyproject.toml
 pip-sync requirements-dev.txt && python3 -m pip install --no-deps -e .
 ```
 
-To upgrade all pinned versions, add `--upgrade` to `pip-compile`. The lock file is valid for the Python version and OS it was compiled on.
+To upgrade all pinned versions, add `--upgrade` to `pip-compile`. The lock is compiled on Python 3.11, the oldest supported version, and installs on 3.11 to 3.14 (Linux). Compiled on a newer Python, it can pin versions that do not install on 3.11 (numpy 2.5 needs Python 3.12). CI recompiles it on 3.11 and fails if the result differs from the committed file.
 
 ### Cleaning generated files
 
