@@ -123,7 +123,8 @@ def _check_keys(where: str, settings: Any, keys: tuple[str, ...], hint: str) -> 
     unknown = sorted(set(settings) - set(keys))
     if unknown:
         raise InputError(
-            f"{where}: unknown key{'s' if len(unknown) > 1 else ''} {_keys(unknown)}; expected {_keys(list(keys))} {hint}"
+            f"{where}: unknown key{'s' if len(unknown) > 1 else ''} {_keys(unknown)}; "
+            f"expected {_keys(list(keys))} {hint}"
         )
     missing = sorted(set(keys) - set(settings))
     if missing:
@@ -186,10 +187,13 @@ def _is_atom(value: Any) -> bool:
 def _check_name(where: str, name: str, used: set[str]) -> None:
     if NAME_PATTERN.fullmatch(name) is None:
         raise InputError(
-            f"{where}: invalid name {untrusted(name)}: use 1 to 32 letters, digits or '_', starting with a letter {_ATOM_HINT}"
+            f"{where}: invalid name {untrusted(name)}: use 1 to 32 letters, digits or '_', "
+            f"starting with a letter {_ATOM_HINT}"
         )
     if name in used:
-        raise InputError(f"{where}: name {untrusted(name)} is used twice (fragments and groups need distinct names) {_ATOM_HINT}")
+        raise InputError(
+            f"{where}: name {untrusted(name)} is used twice (fragments and groups need distinct names) {_ATOM_HINT}"
+        )
     used.add(name)
 
 
@@ -213,10 +217,14 @@ def read_atom_config(path: Path | str) -> AtomConfig:
     for name, value in raw_fragments.items():
         _check_name(where, name, used)
         if isinstance(value, list) and not all(_is_atom(atom) for atom in value):
-            raise InputError(f"{where}: fragment {name!r}: atom numbers are whole numbers >= 0, found {untrusted(value)} {_ATOM_HINT}")
+            raise InputError(
+                f"{where}: fragment {name!r}: atom numbers are whole numbers >= 0, "
+                f"found {untrusted(value)} {_ATOM_HINT}"
+            )
         if not isinstance(value, list) or len(value) != 2 or value[0] > value[1]:
             raise InputError(
-                f"{where}: fragment {name!r} must be [first, last] with first <= last, found {untrusted(value)} {_ATOM_HINT}"
+                f"{where}: fragment {name!r} must be [first, last] with first <= last, "
+                f"found {untrusted(value)} {_ATOM_HINT}"
             )
         fragments.append(Fragment(name, value[0], value[1]))
     a, b = fragments
@@ -232,7 +240,9 @@ def read_atom_config(path: Path | str) -> AtomConfig:
         if not isinstance(atoms, list) or not atoms:
             raise InputError(f"{where}: group {name!r} must be a non-empty list of atom numbers {_ATOM_HINT}")
         if not all(_is_atom(atom) for atom in atoms):
-            raise InputError(f"{where}: group {name!r}: atom numbers are whole numbers >= 0, found {untrusted(atoms)} {_ATOM_HINT}")
+            raise InputError(
+                f"{where}: group {name!r}: atom numbers are whole numbers >= 0, found {untrusted(atoms)} {_ATOM_HINT}"
+            )
         repeated = next((atom for i, atom in enumerate(atoms) if atom in atoms[:i]), None)
         if repeated is not None:
             raise InputError(f"{where}: group {name!r} lists atom {repeated} twice {_ATOM_HINT}")
@@ -243,7 +253,8 @@ def read_atom_config(path: Path | str) -> AtomConfig:
         raise InputError(f"{where}: 'pairs' must be a list of [group, group] {_ATOM_HINT}")
     pairs: list[tuple[str, str]] = []
     for pair in raw_pairs:
-        if not (isinstance(pair, list) and len(pair) == 2 and all(isinstance(n, str) for n in pair) and pair[0] != pair[1]):
+        is_pair = isinstance(pair, list) and len(pair) == 2 and all(isinstance(n, str) for n in pair)
+        if not (is_pair and pair[0] != pair[1]):
             raise InputError(f"{where}: each pair must name two different groups, found {untrusted(pair)} {_ATOM_HINT}")
         for name in pair:
             if name not in groups:

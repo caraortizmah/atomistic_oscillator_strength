@@ -419,4 +419,5 @@ class Controler:
         self._record(entry.path, data)  # provenance: the bytes that were checked, not a new read
         text = "\n".join(line for _, line in lines) + "\n"
         return pd.read_csv(io.StringIO(text), delimiter=",", index_col=index_col)  # stage 3, as the notebook
-        #returning the "standard" pd.read_csv(entry.path, delimiter=",", index_col=index_col) # enabling a vulnerability: TOCTOU atack
+        #returning the "standard" pd.read_csv(entry.path, delimiter=",", index_col=index_col)
+        # that enables a vulnerability: TOCTOU atack

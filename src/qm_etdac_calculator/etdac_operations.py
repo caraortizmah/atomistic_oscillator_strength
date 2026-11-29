@@ -19,7 +19,6 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
-import numpy as np
 import pandas as pd
 
 from .logging_setup import untrusted
@@ -95,8 +94,8 @@ def etdac_matrix(
     B = osc[shared_core_mos].to_numpy(dtype=float) # shape (n_osc, n_shared_core_mos)
 
     transition = pd.DataFrame(
-        (A @ B.T) / 100.0, 
-        index=core_pop.index, 
+        (A @ B.T) / 100.0,
+        index=core_pop.index,
         columns=osc.index, # rows of B: the virtual MOs
     )
 

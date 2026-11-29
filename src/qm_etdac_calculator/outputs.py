@@ -187,7 +187,9 @@ def write_etdac_h5(results: Mapping[str, pd.DataFrame], path: Path, inputs: Sequ
         if HASH_PATTERN.fullmatch(hash_) is None:
             raise ValueError(f"invalid sample hash {untrusted(hash_)}")
     if path.exists() or path.is_symlink():
-        raise OutputError(f"{untrusted(path.name)} already exists in {untrusted_path(path.parent)}; it is never overwritten")
+        raise OutputError(
+            f"{untrusted(path.name)} already exists in {untrusted_path(path.parent)}; it is never overwritten"
+        )
 
     temporary = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
     try:
