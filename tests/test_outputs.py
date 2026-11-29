@@ -282,7 +282,7 @@ def test_phe_tyr_written_through_the_package_equals_the_reference(phe_tyr_dir: P
     assert len(recorded) == 3 + 3 * 52  # three list files, one CSV per sample in each
     assert recorded[0]["path"] == "resA_MOcore_list.log"
     first_csv = next(r for r in recorded if r["path"].endswith(".csv"))
-    assert first_csv["sha256"] == hashlib.sha256((phe_tyr_dir.parent / first_csv["path"]).read_bytes()).hexdigest()
+    assert first_csv["sha256"] == hashlib.sha256((phe_tyr_dir / first_csv["path"]).read_bytes()).hexdigest()
 
 
 def test_successful_write_leaves_only_the_result(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
