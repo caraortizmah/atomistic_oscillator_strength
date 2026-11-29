@@ -105,7 +105,7 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
   - [x] 6b.1. `config.read_atom_config`: fragments, groups and pairs from a JSON file (example `tests/data/phe_tyr/atom_groups.json`); one JSON reader shared with `read_config`
   - [x] 6b.2. `etdac_terms` and `fragment_sum` in `etdac_editprinter.py`; checked against the notebook loop (frozen in `tests/editprinter_reference.py`) on 52 samples; `crop_heatmap_byatm` removed
   - [x] 6b.3. User docs: post-analysis and plotting sections in `docs/examplesrun.md`, example heatmap `docs/images/etdac_heatmap_f13.png`; `--help` points to the plotting section; checkpoint
-- [ ] 7. Vectorised `etdac_matrix` (was `ts_psb_acore_bvirt`; spec + failing test provided)
+- [x] 7. Vectorised `etdac_matrix` (was `ts_psb_acore_bvirt`; spec + failing test provided): matrix products; the loop kept as a frozen test reference at 1e-14; golden test at rtol 1e-12 (ADR 0002 revision); `docs/performance-and-scale.md`
 - [ ] 8. ruff (incl. `S` security rules), then mypy, then pre-commit
 - [ ] 9. GitHub Actions CI: least-privilege token, SHA-pinned actions, hashed install, build + `twine check`; recompile the lock and fail on diff; `pip-audit` (proposed); test on the oldest and newest supported Python (3.11 and 3.14): a 3.12+-only f-string slipped in during 5c and was caught by hand
 - [ ] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first; release 1.2.0. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
