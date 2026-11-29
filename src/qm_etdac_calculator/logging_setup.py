@@ -1,5 +1,5 @@
 """
-Logging setup for the qm_etdac_calculator program.
+What an ETDAC run reports and how: console and run-log messages, with untrusted values escaped.
 
 Library modules only emit messages:
 
@@ -51,7 +51,7 @@ def untrusted_path(path: object) -> str:
     Show a path inside a message: repr() like untrusted(), but complete up to PATH_LIMIT characters.
 
     Paths in messages name folders the user gave, or files inside them; cutting them off hides
-    which folder is meant (found in step 6.3). Values read from file contents (hashes, cells,
+    which folder is meant. Values read from file contents (hashes, cells,
     lines) keep the short limit of untrusted().
     """
     return untrusted(str(path), limit=PATH_LIMIT)
@@ -83,7 +83,7 @@ def configure_logging(
 
     Args:
         verbose: show DEBUG messages on the console (default: INFO and above).
-        debug: same console level as verbose; the CLI also shows full tracebacks (step 6).
+        debug: same console level as verbose; the CLI also shows full tracebacks.
         log_file: if given, also write every message (DEBUG and above) to this file, with
             time, level and module. The file must not exist yet: it is opened in mode "x"
             and never overwritten (ADR 0003); choosing a free name is the caller's job.

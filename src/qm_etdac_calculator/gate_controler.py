@@ -1,7 +1,7 @@
 """
 Input and output of the ETDAC calculation (the program's "gate").
 
-Step 5c, bullet 1: reading the format of a list file. A list file has one entry per line:
+List files. A list file has one entry per line:
 
     hash,path
 
@@ -21,7 +21,7 @@ tolerant only about harmless editing leftovers, which it reports:
   they may break shell commands or other tools that do not quote paths.
 - Format errors end with a pointer to docs/input-format.md (the simple, robust format).
 
-Step 5c, bullet 2: the path policy (ADR 0003, ADR 0004). A Controler may read only inside
+The path policy (ADR 0003, ADR 0004). A Controler may read only inside
 its data root:
 
 - the list file itself must resolve inside the data root;
@@ -36,15 +36,15 @@ Known limit: a file could be swapped between this check and the read (TOCTOU). F
 local single-user tool this is accepted; the reader opens the resolved path, not the
 original string.
 
-Step 5c, bullet 3: load_dict_data() reads the CSV file of every entry (as the notebook did,
+Reading the samples: load_dict_data() reads the CSV file of every entry (as the notebook did,
 but through the path policy) and returns {hash: DataFrame}. A duplicate hash in a list file
-is an error here, because a dict would silently keep only the last one. Step 5d adds the
-hash pattern (validation.check_hash) to the same first pass, before any CSV is opened.
+is an error here, because a dict would silently keep only the last one. The same first pass
+checks the hash pattern (validation.check_hash), before any CSV is opened.
 Uniqueness is checked within one list file only: this is part of the temporary hash policy
 (see validation.py) and becomes "unique across all list files of one system" when
 multi-file runs are designed.
 
-Step 5d, commit 2: CSV files are read in three stages (ADR 0005, "Reading CSV files"):
+CSV files are read in three stages (ADR 0005, "Reading CSV files"):
 1. the file's bytes are read once; everything below works on that copy (no gap between
    checking and parsing);
 2. the text is checked as plain lines and cells, with the same line rules as list files
@@ -54,14 +54,14 @@ Step 5d, commit 2: CSV files are read in three stages (ADR 0005, "Reading CSV fi
    quoted cells with commas or line breaks accepted);
 3. only then pandas parses the same text exactly as the notebook did.
 
-Step 5d, commit 3c: size limits against resource exhaustion (ADR 0005). Files are read with
+Size limits against resource exhaustion (ADR 0005). Files are read with
 read_limited(), which asks for at most limit + 1 bytes: an oversized file is rejected without
 ever being read whole, and without a separate size check (stat) that could race with the read.
 List files: at most 3 MB (a real line is about 45 bytes, so 10 000 entries take about 0.5 MB)
 and at most 10 100 entries; 10 001 to 10 100 entries are accepted with a WARNING. CSV files: at
 most 50 MB. The limits are module constants, fixed in 1.2.0 (configurable later, see ADR 0005).
 
-Step 5e, commit 3: provenance (ADR 0006). The Controler records every file whose content
+Provenance (ADR 0006). The Controler records every file whose content
 passed the checks, as InputRecord(path relative to the data root, SHA-256), in read order
 (Controler.inputs_read). The hash is computed from the same bytes that were checked and
 parsed, never by reading the file again: a file swapped after the read cannot make the record
@@ -402,7 +402,7 @@ class Controler:
                 )
             first_line[entry.hash] = entry.line
 
-        # 2. only then read the CSV files: bytes once, checked as text, then parsed (step 5d)
+        # 2. only then read the CSV files: bytes once, checked as text, then parsed
         data = {entry.hash: self._read_csv(entry, index_col, kind, name) for entry in entries}
         logger.info("loaded %d entries from %s", len(data), name)
         return data

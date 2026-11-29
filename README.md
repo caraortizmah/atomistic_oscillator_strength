@@ -37,7 +37,16 @@ More options in [docs/installation.md](docs/installation.md).
 
 ## Run
 
-The `qm-etdac` command is being completed for release 1.2.0 ([docs/examplesrun.md](docs/examplesrun.md)). Until then, run the calculation from Python, here on the Phe–Tyr example data shipped with the tests:
+From the folder with the three list files (the project folder), here the Phe–Tyr example data shipped with the tests:
+
+```bash
+cd tests/data/phe_tyr
+qm-etdac noauto --list-input resA_MOcore_list.log resB_MOvirt_list.log corevirt_fosce_AB_list.log
+```
+
+The result is `etdac_outputs/data_etdac_matrix.h5` (one matrix per geometry), with the run log next to it. `qm-etdac-test` checks the installation in a second. Settings in a JSON file (`auto`), checking the inputs without calculating (`check`), the terms between fragments and a plotting script: [docs/examplesrun.md](docs/examplesrun.md).
+
+The same calculation from Python, run from the repository folder:
 
 ```python
 from qm_etdac_calculator import ConfigMan, Scheme

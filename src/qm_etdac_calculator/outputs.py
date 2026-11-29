@@ -1,8 +1,8 @@
 """
-Output folder and protection of existing results (ADR 0003).
+Where and how the ETDAC results are written, without ever overwriting an earlier result (ADR 0003).
 
-Step 5e, commit 1. A run writes a pair of files into the output folder: `<stem>.h5` (the
-results) and `<stem>.log` (the run log, opened by the CLI in step 6). prepare_outputs():
+Output folder. A run writes a pair of files into the output folder: `<stem>.h5` (the
+results) and `<stem>.log` (the run log, opened by the CLI). prepare_outputs():
 
 - creates the output folder with os.makedirs (never a shell); the folder must be a real
   folder, not a file and not a symbolic link (a planted link would send the results
@@ -18,9 +18,9 @@ results) and `<stem>.log` (the run log, opened by the CLI in step 6). prepare_ou
   would silently replace it on Linux), then the old name is removed. A second run racing for
   the same name gets an OutputError instead of destroying a result.
 
-The returned paths do not exist yet; the results are written in step 5e, commit 2.
+The returned paths do not exist yet; write_etdac_h5() writes the results.
 
-Step 5e, commit 2: write_etdac_h5() writes the results with the notebook's layout (one group
+Writing the results: write_etdac_h5() writes the results with the notebook's layout (one group
 `sample_<hash>` per sample, dataset `ETDAC_matrix` from DataFrame.to_records(index=True),
 gzip compression, attributes `hash`, `column_name`, `index_name`), so existing readers and
 notebooks keep working. Unlike the notebook (h5py mode "w", which replaces an existing file),
@@ -33,7 +33,7 @@ it never overwrites and never leaves a half-written result:
 3. the temporary name is removed in every case, also when writing fails.
 The temporary file must be in the same folder because a hard link cannot cross filesystems.
 
-Step 5e, commit 3: provenance (ADR 0006). The file gets four attributes: `program`,
+Provenance (ADR 0006). The file gets four attributes: `program`,
 `program_version`, `created_utc` (ISO 8601, UTC, to the second) and `input_files`, a JSON
 list of {"path", "sha256"} from Controler.inputs_read. The JSON is built with json.dumps
 (ASCII only: other characters are escaped), never by string concatenation, so a file name

@@ -1,4 +1,4 @@
-"""Exceptions of the qm_etdac_calculator program."""
+"""Errors of the ETDAC calculation reported to the user as one clear line: invalid inputs, unwritable outputs."""
 
 FORMAT_HINT = "(see docs/input-format.md)"  # appended to input-format errors
 

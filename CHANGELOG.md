@@ -8,29 +8,13 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- `docs/project-state.md`: status, decisions and plan.
-- `docs/adr/`: architecture decision records 0001–0006.
-- `requirements-dev.txt`: hashed lock file generated with pip-tools.
-- `scripts/dev-setup.sh`: one-time developer setup (`.venv` + locked install).
-- `scripts/clean.sh`: removes generated development artefacts (`--dry-run`, `--all`).
-- `README.md`: license notice (GPL-3.0-or-later).
 - Tests in three layers: hand-computed (`tests/test_handcomputed.py`), notebook
   equivalence (`tests/test_notebook_equivalence.py`) and golden (`tests/test_golden.py`);
   frozen notebook reference `tests/notebook_reference.py`.
 - `tests/data/phe_tyr/`: public Phe–Tyr data set (52 geometries, 3.5–11.0 Å) with its
   reference ETDAC output, committed for the golden test.
-- ADR 0005 (input validation: allowlist, fail closed; context-aware output encoding;
-  CSV/formula injection) and ADR 0006 (provenance metadata in output files).
-- `docs/development.md`: "Running tests" section.
-- `logging_setup.py`: `configure_logging` (console INFO by default, DEBUG with
-  `--verbose`/`--debug`; optional DEBUG log file opened in mode "x", never overwritten;
-  safe to call twice), `untrusted()` (repr + truncation for untrusted values) and
-  `SafeFormatter` (escapes newlines and terminal control codes: CWE-117 log injection).
-  Tests in `tests/test_logging.py`.
 - `Operations.etdac_batch` logs which non-contributing core MOs were removed per sample
   (DEBUG, only when any) and a summary line (INFO); replaces the old `report_trimmed`.
-- `docs/development.md`: "Logging and debugging" section (levels, flags, `caplog`, `breakpoint()`,
-  `pytest --pdb`, VS Code debug configuration).
 - `errors.py`: `InputError`, raised on purpose for invalid input files (shared by the
   readers and the validation).
 - `gate_controler.parse_list_file`: strict reading of list files (`hash,path` per line):
@@ -72,10 +56,26 @@ project uses [Semantic Versioning](https://semver.org/).
 - `outputs.write_etdac_h5` (ADR 0003): writes the results with the notebook's `.h5` layout (unchanged for existing readers), to a hidden temporary file that is fsynced and then published with `os.link`: never overwrites, never leaves a half-written result. `tests/notebook_reference.py` gains the notebook's `save_ETDAC_matrix` (verbatim) as the layout reference; the golden test now also runs end to end through the package's loader and writer.
 - Provenance in every `.h5` result (ADR 0006): file attributes `program`, `program_version`, `created_utc` and `input_files` (JSON, paths relative to the data root, SHA-256 of each list file and CSV). `Controler.inputs_read` records every file whose content passed the checks, hashing the bytes that were checked (never a second read). `write_etdac_h5` now takes the inputs as a required argument.
 - Hash policy marked temporary in code comments, ADR 0005 and `docs/input-format.md`: hashes will have to be unique across all list files of one system once multi-file runs exist.
-- ADR 0005: list-file format details decided in step 5c; ADR 0003/0004: implementation notes.
 - `docs/input-format.md` and ADR 0005: the 2.5 rounding tolerance covers systems of up to 47 atoms with one decimal; larger systems need more precise values (user's responsibility).
 - `config.read_atom_config` (step 6b.1): the fragments and atom groups of the post-analysis from a JSON file instead of code: two fragments as inclusive, non-overlapping atom ranges `[first, last]`, named atom groups (subsets) and pairs of groups; atoms counted from 0 as in the input CSV files; names restricted to letters, digits and `_`. Same JSON rules as `read_config` (one shared reader). Example for the test data: `tests/data/phe_tyr/atom_groups.json`.
 - `docs/performance-and-scale.md` (step 7): time, memory and disk of runs from 100 to 1 000 000 samples (synthetic data in the real format, measured up to 10 000 samples and extrapolated beyond), the loop and the vectorised calculation for growing systems, and where the time of a run goes; linked from the README and `docs/development.md`.
+- `docs/project-state.md`: status, decisions and plan.
+- `docs/adr/`: architecture decision records 0001–0006.
+- `requirements-dev.txt`: hashed lock file generated with pip-tools.
+- `scripts/dev-setup.sh`: one-time developer setup (`.venv` + locked install).
+- `scripts/clean.sh`: removes generated development artefacts (`--dry-run`, `--all`).
+- `README.md`: license notice (GPL-3.0-or-later).
+- ADR 0005 (input validation: allowlist, fail closed; context-aware output encoding;
+  CSV/formula injection) and ADR 0006 (provenance metadata in output files).
+- `docs/development.md`: "Running tests" section.
+- `logging_setup.py`: `configure_logging` (console INFO by default, DEBUG with
+  `--verbose`/`--debug`; optional DEBUG log file opened in mode "x", never overwritten;
+  safe to call twice), `untrusted()` (repr + truncation for untrusted values) and
+  `SafeFormatter` (escapes newlines and terminal control codes: CWE-117 log injection).
+  Tests in `tests/test_logging.py`.
+- `docs/development.md`: "Logging and debugging" section (levels, flags, `caplog`, `breakpoint()`,
+  `pytest --pdb`, VS Code debug configuration).
+- ADR 0005: list-file format details decided in step 5c; ADR 0003/0004: implementation notes.
 - Code checks: ruff (errors, imports, line length, S security rules) and mypy on the package, run before each commit by pre-commit with local hooks that use the locked versions; setup and emergency skip in `docs/development.md`, section 2.
 - CI (GitHub Actions) on Python 3.11 and 3.14: locked install, lock check, ruff, mypy, pytest including the golden tests, package build and twine check; one lock compiled on Python 3.11 for all supported versions.
 

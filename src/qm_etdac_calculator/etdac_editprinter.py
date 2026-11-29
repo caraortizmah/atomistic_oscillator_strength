@@ -2,7 +2,7 @@
 Post-analysis of the ETDAC matrices: transition-intensity terms between fragments and atom groups.
 
 The ETDAC calculation covers the whole system; this module decomposes each sample's matrix
-afterwards (step 6b, formerly a notebook). Read https://doi.org/10.1039/D4CP04615C for the
+afterwards (formerly a notebook). Read https://doi.org/10.1039/D4CP04615C for the
 interpretation. "X->Y" is the sum of the ETDAC elements whose core atom (row, where the core
 electron leaves) is in X and whose virtual atom (column, where it arrives) is in Y:
 

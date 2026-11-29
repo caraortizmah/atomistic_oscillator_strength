@@ -12,7 +12,7 @@ ConfigMan holds the four settings of a run under the documented keys (the keys o
 
 The results always go to `etdac_outputs` inside the logs folder (output_dir()); the output
 folder is not a setting, so a run cannot write anywhere else (least privilege, ADR 0007).
-`outputpath`, a setting until step 6.2, is now an unknown key.
+`outputpath`, a setting of earlier versions, is now an unknown key.
 
 ConfigMan only holds settings; it opens no file. The list files and every file they name
 are checked when Controler reads them (path policy, ADR 0003/0004), so there is one place
@@ -25,7 +25,7 @@ are rejected, because Python's json would keep the last one silently. Every prob
 InputError naming the file. Paths in the file are relative to the folder where the command
 runs, like command-line arguments.
 
-read_atom_config() reads the fragments and atom groups of the post-analysis (step 6b) from a
+read_atom_config() reads the fragments and atom groups of the post-analysis from a
 JSON file with the same JSON rules: two fragments A and B as inclusive atom ranges
 [first, last] that do not overlap, named atom groups (subsets, they may skip atoms) and pairs
 of groups. Atom numbers are used exactly as in the input CSV files: counted from 0 (the human

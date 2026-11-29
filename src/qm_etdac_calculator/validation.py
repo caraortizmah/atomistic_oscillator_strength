@@ -1,8 +1,10 @@
 """
-Input validation rules (ADR 0005). Each rule raises InputError, naming where the problem is
-and showing untrusted values only through untrusted().
+The rules an input must meet before the ETDAC calculation uses it (ADR 0005).
 
-Step 5d, commit 1: hashes.
+Each rule raises InputError, naming where the problem is and showing untrusted values only
+through untrusted().
+
+Hashes.
 - check_hash: a hash is 1 to 64 ASCII letters or digits, nothing else. An explicit
   character class with fullmatch is used on purpose: str.isalnum() and the regex \\w also
   accept non-ASCII letters and digits (accented letters, Arabic-Indic or full-width digits),
@@ -18,19 +20,19 @@ force until multi-file runs are designed: a large system can be split into many 
 files of that system, not only within one, and hashes will be longer. That change needs a
 revision of ADR 0005 (see docs/project-state.md, Future).
 
-Step 5d, commit 2: CSV structure (check_csv_structure), on the raw cells before pandas
+CSV structure (check_csv_structure), on the raw cells before pandas
 interprets anything: no spaces around cells, exact header, unique non-negative integer
 labels (MO labels in the header, atom / virtual-MO labels in the first column), and every
 row as long as the header.
 
-Step 5d, commit 3a: CSV values (check_csv_values), also on the raw cells. Numbers must match
+CSV values (check_csv_values), also on the raw cells. Numbers must match
 an explicit pattern before conversion, because float() is far too permissive: it accepts
 "nan", "inf", "1_000", spaces, and non-ASCII digits (Arabic-Indic, full-width), and "1e999"
 becomes infinity. Accepted: 0, 0.0, 99.6, 8.73323e-06, 1E5; ".5" and "5." are read as 0.5
 and 5.0 with one WARNING per file. Populations and oscillator strengths must be >= 0
 (-0.0 is zero and accepted). The text columns sym / lvl hold 1 to 8 ASCII letters.
 
-Step 5d, commit 3b: population sums (populations only). A population is a percentage of one
+Population sums (populations only). A population is a percentage of one
 MO on one atom, so a value above 100 % and an MO column adding up to more than 100 % point to
 a problem in the parser output. Values are rounded to one decimal, so with up to 47 atoms a
 column can reach 100 + 47 x 0.05 = 102.35 % by rounding alone: sums up to 102.5 % are "at the

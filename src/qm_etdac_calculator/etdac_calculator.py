@@ -17,7 +17,7 @@ The two steps are separate so the program entry point can open the run log at pa
 before anything is read: modules only log, the entry point configures logging (D19). A run
 that fails on its inputs writes no .h5 file.
 
-check() (step 6.5, `qm-etdac check`) reads and validates the inputs exactly as run() does,
+check() (`qm-etdac check`) reads and validates the inputs exactly as run() does,
 including the rule that the three inputs contain the same samples, but calculates nothing and
 writes nothing. It cannot find problems of the output folder, which only a run meets.
 """

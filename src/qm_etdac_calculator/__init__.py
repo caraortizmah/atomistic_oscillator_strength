@@ -14,7 +14,6 @@ from .etdac_calculator import Scheme
 from .etdac_operations import Operations, etdac_matrix, nonzero_mo_matrix, remove_noncontrb
 from .gate_controler import Controler, default_data_root
 
-# cli is exported again once it is fixed (step 6).
 __all__ = [
     "ConfigMan",
     "Controler",

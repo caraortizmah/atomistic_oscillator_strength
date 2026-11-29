@@ -150,8 +150,8 @@ class Operations:
             "core-atom" (sorted), columns "virtual-atom". The virtual matrix is never
             trimmed (ADR 0002).
         Raises:
-            InputError: the three inputs do not contain the same samples (ADR 0005); before
-                step 5d a sample missing from `virt` was silently dropped.
+            InputError: the three inputs do not contain the same samples (ADR 0005); earlier
+                versions silently dropped a sample missing from `virt`.
         """
         check_same_hashes(dict(zip(INPUT_LABELS, (core, virt, etrans))))
         if self.trim_core:
@@ -180,8 +180,8 @@ class Operations:
 
 # ---------------------------------------------------------------------------
 # Further operations from the notebooks, kept unchanged as available operations.
-# Not used by the package; to be reviewed at the purpose audit (step 10a). crop_heatmap_byatm
-# was replaced by etdac_editprinter.fragment_sum in step 6b.2 (frozen copy in tests/editprinter_reference.py).
+# Not used by the package (whether to keep them: docs/project-state.md, Future). crop_heatmap_byatm
+# was replaced by etdac_editprinter.fragment_sum (frozen copy in tests/editprinter_reference.py).
 # ---------------------------------------------------------------------------
 
 def selecting_atm_matrix(df, atoms_list):
@@ -194,7 +194,6 @@ def selecting_atm_matrix(df, atoms_list):
 #atoms_core=resa_mocore_GFG9Y_raw.index.tolist() #all C-core atoms
 #[i for i in atoms_a if i in atoms_core] #atoms_a intersection atoms_core
 
-# %%
 def crop_by_loewdin_p(df,pop):
     """
     it returns MO matrix (df) having just a Loewdin MO population contribution greater than (100*pop)%.
@@ -208,9 +207,6 @@ def crop_by_loewdin_p(df,pop):
     #to add on the top the first two columns removed in the previous sum() evaluation
     return df[cols] #showing the fisrt two columns and those having population greater than pop*100%
 
-# %%
-
-# %%
 def cropping_matrix(df, df1, df2):
     """
     it returns a cropped MO matrix from df using as parameters the indices in df1 and df2.
