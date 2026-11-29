@@ -34,7 +34,7 @@ flowchart TD
     C -->|"inputs_read:<br/>(path, sha256)"| W
     P["outputs.prepare_outputs()"] -->|"paths of .h5 and .log"| W
     W --> H["data_etdac_matrix.h5<br/>sample_hash groups<br/>+ provenance"]
-    S["etdac_calculator.Scheme:<br/>orchestration;<br/>CLI (step 6): configure_logging()"] -. calls .-> C
+    S["etdac_calculator.Scheme:<br/>orchestration;<br/>CLI: configure_logging()"] -. calls .-> C
     S -. calls .-> OP
     S -. calls .-> P
     S -. calls .-> W
@@ -115,6 +115,16 @@ scripts/clean.sh --all         # also remove .venv (rebuild with scripts/dev-set
 ```
 
 It never touches source code, data, outputs, `.notes/` or `.git/`.
+
+### Releasing a version
+
+1. Set the version in `src/qm_etdac_calculator/__init__.py` (`__version__`, the single source) and wherever the docs show it: `grep -rn "<old version>" docs README.md`.
+2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD` and add a new, empty `## [Unreleased]` above it.
+3. Reinstall (`python3 -m pip install --no-deps -e .`), then `pytest`, `pre-commit run --all-files` and `qm-etdac-test`; commit and push.
+4. When both CI jobs are green on that commit: `git tag -a vx.y.z -m "qm_etdac_calculator x.y.z"` and `git push origin vx.y.z`, so the tag points at code that passed.
+5. On GitHub, Releases, Draft a new release from the tag: title `x.y.z`, a short summary and the paper DOI, then the CHANGELOG section; set it as the latest release (not a pre-release).
+
+The wheel contains only the package; `plot/`, `popmatrices/`, `docs/` and the test data are in the repository only. Not published to PyPI yet (Future list in `docs/project-state.md`).
 
 ## 3. Tests
 
@@ -203,7 +213,7 @@ Then: delete `tests/notebook_reference.py` and `tests/test_notebook_equivalence.
 ### Logging
 
 - Every module logs through its own logger: `logger = logging.getLogger(__name__)`. Modules never configure logging; only the program entry point calls `qm_etdac_calculator.logging_setup.configure_logging()`.
-- Console (stderr): INFO and above by default; DEBUG with `--verbose` or `--debug`. `--debug` also shows full tracebacks (CLI, step 6).
+- Console (stderr): INFO and above by default; DEBUG with `--verbose` or `--debug`. `--debug` also shows full tracebacks (CLI).
 - Log file: every run writes a DEBUG log next to its results (`data_etdac_matrix.log`), rotated together with the `.h5` file and never overwritten (ADR 0003); together with the provenance attributes (ADR 0006) it records how each result was produced.
 - Known limit: the run log is opened after the output folder is prepared, because only then is its name free. The WARNING that an earlier result was kept as `_oldversionN` is therefore shown on the console but not written to the new run log.
 - No `NullHandler` on purpose: when the package is used without configuration (e.g. from a notebook), Python still prints WARNING and above, so validation warnings are never lost.

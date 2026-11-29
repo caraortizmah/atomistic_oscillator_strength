@@ -13,7 +13,7 @@ In case of assistance, this file serves as context for a prompt into a conversat
 ## Where we are
 
 - The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) step 8 (ruff, mypy, pre-commit) and step 9 (CI on Python 3.11 and 3.14) are committed too. Step 10 (docs) and step 10a (purpose audit, data root = project folder) are committed too. Step 10b: release 1.2.0 (tag `v1.2.0`). Next: the Future list, priority 1 first.
-- The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results exactly. `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
+- The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results to a relative 1e-12 (bit for bit before the vectorisation of step 7; ADR 0002). `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
 
@@ -122,6 +122,10 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 ## Future (not in 1.2.0)
 
 Grouped by topic, the calculation first.
+
+### First task after 1.2.0 (small, not urgent)
+
+- **Make the work citable: add `CITATION.cff`.** GitHub then shows a "Cite this repository" button (APA, BibTeX). `preferred-citation` points to the 2025 paper (https://doi.org/10.1039/D4CP04615C), so the button gives the paper reference. Optionally connect the repository to Zenodo, so each GitHub release gets its own DOI. Not a priority: done first because the paper is published and the software should point readers to it.
 
 ### First for the next release: the function of the program and its messages
 
