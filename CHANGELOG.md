@@ -81,6 +81,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Data root (ADR 0008): the project folder itself instead of its parent (ADR 0004 superseded); a list file can no longer read files in sibling folders. ETDAC values unchanged; provenance paths in the `.h5` file are now relative to the project folder.
 - `etdac_matrix` vectorised (step 7): matrix products instead of a loop over the MOs, 11x faster for one Phe-Tyr sample and about 100x for systems of 1000 atoms. The results equal the loop and the notebook to a relative 1e-12 instead of bit for bit (measured at most 4.9e-16; a matrix product adds in another order, ADR 0002). The loop is kept as a frozen test reference (`tests/loop_reference.py`) and compared with the vectorised version at 1e-14 (`tests/test_vectorised.py`); the golden file test compares values at 1e-12.
 - User documentation of the post-analysis (step 6b.3): `docs/examplesrun.md` sections "Post-analysis" (the terms inter, intra and total and the group pairs, the atom JSON, atoms counted from 0, recommended residues PHE, TYR, TRP and MET, sets of samples, the scaling used for plots, a link to the publication) and "Plotting" (a copy-and-adapt script that draws one sample as a heatmap; the example image `docs/images/etdac_heatmap_f13.png` was made with it from the Phe-Tyr data). `qm-etdac --help` ends with a pointer to the plotting section; the package itself draws no plots.
 - `etdac_editprinter.py` rewritten (step 6b.2): the notebook post-analysis becomes `etdac_terms(etdac, atom_config)`, one row of raw sums per sample: A->B, B->A, A->A, B->B (named after the fragments), `inter` = A->B + B->A, `intra` = A->A + B->B, `total`, and for each pair of atom groups both directions and their sum (the notebook's `pi_pi`). Fragments are inclusive atom ranges read from the configuration file instead of code. Checked against the notebook's own loop (frozen in `tests/editprinter_reference.py`) on the 52 Phe-Tyr samples. `crop_heatmap_byatm` is removed from `etdac_operations.py`; plots stay outside the package.
@@ -120,6 +121,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
+- `bin/manager_etdac.py`: replaced by the `qm-etdac` command.
 - `ConfigMan.checker_outpath`, `checker_log_file`, `checker_logs` and `load`: they repeated the checks of `Controler` and read whole files outside the path policy and the size limits (ADR 0003, ADR 0005).
 - `gate_controler.py` notebook leftovers (`is_datawell`, `get_dict_data`, `save_ETDAC_matrix`,
   module-level notebook code); reading returns in step 5c, writing in step 5e.

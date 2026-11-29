@@ -33,7 +33,7 @@ my_project/
   etdac_outputs/                # created by the program: results (.h5) and run log (.log)
 ```
 
-Give the program this folder, or run it inside the folder. Paths in the list files are relative to the list file and must not leave the data folder (see the common mistakes below). The program writes only into `etdac_outputs/` of the project folder; an earlier result there is kept as `_oldversionN`, never overwritten. Where the program is installed does not matter, and uninstalling it never touches your project folders. `tests/data/phe_tyr/` is a complete example.
+Give the program this folder, or run it inside the folder. Paths in the list files are relative to the list file and must not leave the project folder (see the common mistakes below). The program writes only into `etdac_outputs/` of the project folder; an earlier result there is kept as `_oldversionN`, never overwritten. Where the program is installed does not matter, and uninstalling it never touches your project folders. `tests/data/phe_tyr/` is a complete example.
 
 ## List files
 

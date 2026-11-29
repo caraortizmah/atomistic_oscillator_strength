@@ -21,7 +21,7 @@ tolerant only about harmless editing leftovers, which it reports:
   they may break shell commands or other tools that do not quote paths.
 - Format errors end with a pointer to docs/input-format.md (the simple, robust format).
 
-The path policy (ADR 0003, ADR 0004). A Controler may read only inside
+The path policy (ADR 0003, ADR 0008). A Controler may read only inside
 its data root:
 
 - the list file itself must resolve inside the data root;
@@ -271,10 +271,10 @@ class ResolvedEntry(NamedTuple):
 
 def default_data_root(logs_path: Path | str) -> Path:
     """
-    The default data root: the parent of the logs folder (ADR 0004).
+    The default data root: the project (logs) folder itself (ADR 0008).
 
-    Temporary rule until newFY_1-26 is renamed; then a new ADR returns the default to the
-    logs folder itself and exposes --data-root. Kept in one function so the change is one line.
+    A list file can name only files inside the folder that holds it, never a sibling folder
+    (no lateral movement). Kept in one function, so a future authorized data root changes one place.
 
     Raises:
         InputError: the logs folder does not exist.
@@ -294,7 +294,7 @@ class InputRecord(NamedTuple):
 
 class Controler:
     """
-    Reads input files, only from inside its data root (ADR 0003, ADR 0004).
+    Reads input files, only from inside its data root (ADR 0003, ADR 0008).
 
     Attributes:
         data_root: absolute, resolved folder; nothing outside it is ever read.

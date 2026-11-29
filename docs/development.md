@@ -22,8 +22,6 @@ The program calculates the ETDAC matrix described in the [README](../README.md);
 
 Terms: the third input is called **oscillator strengths** in the code, in the CSV files (`corevirt_fosce`, f = oscillator strength) and in ORCA. The user documentation and the program's messages to users call it **core-electron transition intensities**.
 
-Not working yet (notebook leftovers): the script `bin/manager_etdac.py`, replaced by the `qm-etdac` command and deleted at step 10a.
-
 ### What each part receives and gives back
 
 ```mermaid

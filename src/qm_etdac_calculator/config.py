@@ -15,7 +15,7 @@ folder is not a setting, so a run cannot write anywhere else (least privilege, A
 `outputpath`, a setting of earlier versions, is now an unknown key.
 
 ConfigMan only holds settings; it opens no file. The list files and every file they name
-are checked when Controler reads them (path policy, ADR 0003/0004), so there is one place
+are checked when Controler reads them (path policy, ADR 0003/0008), so there is one place
 that decides what may be read. A missing or unknown key is a TypeError from the constructor
 (a programming error).
 
