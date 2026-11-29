@@ -58,6 +58,7 @@ cd atomistic_oscillator_strength
 scripts/dev-setup.sh          # creates .venv and installs the locked dependencies + the package (editable)
 source .venv/bin/activate
 pytest                        # all tests green
+pre-commit install            # runs ruff and mypy before each commit
 ```
 
 What `scripts/dev-setup.sh` does, step by step:
@@ -71,8 +72,16 @@ python3 -m pip install --no-deps -e .
 ```
 
 - All build configuration and dependencies are declared in `pyproject.toml` (PEP 621). There is no `setup.py` or `requirements.txt`. Any folder name matching `venv*/` or `.venv*/` is ignored by git.
-- `requirements-dev.txt` is a hashed lock file generated from `pyproject.toml` with pip-tools (ADR 0001). It installs exactly the recorded versions, and pip refuses any download whose hash does not match. It contains numpy, pandas, h5py (runtime), pytest and pytest-cov (testing) and pip-tools (to regenerate the lock file).
+- `requirements-dev.txt` is a hashed lock file generated from `pyproject.toml` with pip-tools (ADR 0001). It installs exactly the recorded versions, and pip refuses any download whose hash does not match. It contains numpy, pandas, h5py (runtime), pytest and pytest-cov (testing), ruff and mypy (checks before each commit and in CI), pre-commit (runs them) and pip-tools (to regenerate the lock file).
 - `--no-deps -e .` installs the package in editable mode without dependencies, because they already came from the lock file.
+
+### Checks before each commit (pre-commit)
+
+`pre-commit install` (once per clone) makes git run two checks before every commit: ruff (`ruff check`: errors, import order, line length and the `S` security rules) and mypy (types in `src`). If one fails, the commit stops; fix the reported lines and commit again. Run both by hand with `pre-commit run --all-files`, or directly with `ruff check .` and `mypy`. Their settings are in `pyproject.toml` (`[tool.ruff]`, `[tool.mypy]`).
+
+The hooks in `.pre-commit-config.yaml` are local (`language: system`): they run the ruff and mypy installed in `.venv` from the hashed lock, instead of letting pre-commit download its own copies. This keeps one source of versions: the commit check, CI and your terminal run the same tools, and nothing is installed without a hash check (pre-commit's own downloads are not hash-checked, and their pinned versions would drift from the lock). It also needs no network at commit time.
+
+What this affects: the hooks need the project's `.venv` active (or `ruff` and `mypy` on the `PATH`) when you commit. If a commit fails with "Executable `ruff` not found" (or `mypy`), activate the environment (`source .venv/bin/activate`) or rebuild it with `scripts/dev-setup.sh`. Commits from a graphical git client may not see the environment; commit from a terminal with `.venv` active. After changing ruff or mypy versions, recompile the lock (below); the hooks follow automatically. In an emergency, `git commit --no-verify` skips the checks, and CI still runs them.
 
 ### Updating the lock file
 
