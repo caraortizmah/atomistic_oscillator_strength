@@ -20,6 +20,13 @@ First release on PyPI (`pip install qm-etdac-calculator`). The calculation is un
 - README also serves as the PyPI project page: install with `pip install qm-etdac-calculator`, absolute links to the repository, installing from a clone kept for the example data and the notebooks.
 - `docs/installation.md`: PyPI is the first way to install.
 - `docs/development.md`: releasing a version includes the PyPI upload.
+- Error hints and `qm-etdac --help` link the user documentation online (`https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/...`) instead of `docs/...`, which does not exist in an installed package; the links in `--help` stay unbroken on their own lines.
+- `docs/development.md`: five golden tests (was "two"); the setup steps match `scripts/dev-setup.sh` (no separate pip upgrade: the lock pins pip).
+
+### Removed
+
+- `environment.yml`: an unrelated conda environment (plotting tools, Python >= 3.9) left in the repository root; the project uses `pyproject.toml` and the hashed lock.
+- `pyproject.toml`: ruff exclusion of the deleted `bin/` folder.
 
 ## [1.2.0] - 2026-11-29
 

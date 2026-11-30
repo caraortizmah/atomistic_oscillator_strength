@@ -64,7 +64,6 @@ What `scripts/dev-setup.sh` does, step by step:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-python3 -m pip install --upgrade pip  # editable installs need pip >= 21.3
 python3 -m pip install --require-hashes -r requirements-dev.txt
 python3 -m pip install --no-deps -e .
 ```
@@ -139,7 +138,7 @@ With the development environment active (`source .venv/bin/activate`):
 
 ```bash
 pytest                      # all tests
-pytest -m "not golden"      # skip the two golden tests on real data
+pytest -m "not golden"      # skip the five golden tests on real data
 pytest -m golden            # only the golden tests
 pytest tests/test_handcomputed.py -k case_a   # one file, one test
 ```
