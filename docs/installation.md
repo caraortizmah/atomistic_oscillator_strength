@@ -10,10 +10,12 @@ The Python dependencies (numpy, pandas, h5py) are installed automatically.
 
 ## Install
 
-### From PyPI (not released yet)
+### From PyPI
 
 ```bash
-pip install qm_etdac_calculator
+python3 -m venv .venv
+source .venv/bin/activate
+pip install qm-etdac-calculator
 ```
 
 ### From the repository
@@ -36,7 +38,7 @@ To set up a development environment (locked dependencies, tests), see [developme
 python3 -c "from importlib.metadata import version; print(version('qm_etdac_calculator'))"
 ```
 
-Expected output: the installed version, e.g. `1.2.0`.
+Expected output: the installed version, e.g. `1.2.1`.
 
 Then check that the installation calculates correctly:
 
