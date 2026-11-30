@@ -20,11 +20,19 @@ flowchart LR
     E --> G["Your analysis:<br/>heatmaps, notebooks"]
 ```
 
-The inputs come from [xas-qmol-parser](https://github.com/caraortizmah/x-ray_scripting_out), which parses ORCA outputs. Their format, and how to keep one folder per system, are described in [docs/input-format.md](docs/input-format.md). An earlier result is never overwritten: it is kept as `data_etdac_matrix_oldversionN.h5`.
+The inputs come from [xas-qmol-parser](https://github.com/caraortizmah/x-ray_scripting_out), which parses ORCA outputs. Their format, and how to keep one folder per system, are described in [docs/input-format.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/input-format.md). An earlier result is never overwritten: it is kept as `data_etdac_matrix_oldversionN.h5`.
 
 ## Install
 
-Python 3.11 or newer. Not on PyPI yet; install from the repository:
+Python 3.11 or newer, in a virtual environment:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install qm-etdac-calculator
+qm-etdac-test        # checks that the installation calculates correctly
+```
+
+To run the example below with the data shipped in the repository, or to use the notebooks, install from a clone instead:
 
 ```bash
 git clone https://github.com/caraortizmah/atomistic_oscillator_strength.git
@@ -33,7 +41,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install .
 ```
 
-More options in [docs/installation.md](docs/installation.md).
+More options in [docs/installation.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/installation.md).
 
 ## Run
 
@@ -44,7 +52,7 @@ cd tests/data/phe_tyr
 qm-etdac noauto --list-input resA_MOcore_list.log resB_MOvirt_list.log corevirt_fosce_AB_list.log
 ```
 
-The result is `etdac_outputs/data_etdac_matrix.h5` (one matrix per geometry), with the run log next to it. `qm-etdac-test` checks the installation in a second. Settings in a JSON file (`auto`), checking the inputs without calculating (`check`), the terms between fragments and a plotting script: [docs/examplesrun.md](docs/examplesrun.md).
+The result is `etdac_outputs/data_etdac_matrix.h5` (one matrix per geometry), with the run log next to it. `qm-etdac-test` checks the installation in a second. Settings in a JSON file (`auto`), checking the inputs without calculating (`check`), the terms between fragments and a plotting script: [docs/examplesrun.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/examplesrun.md).
 
 The same calculation from Python, run from the repository folder:
 
@@ -68,13 +76,13 @@ Each sample in the `.h5` file is a group `sample_<hash>` with the dataset `ETDAC
 
 The original analysis notebooks are kept in the repository:
 
-- `popmatrices/`: ETDAC calculation and post-analysis. The reference calculation is [popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb](popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb); the general post-analysis template is [popmatrices/Standard_analysis/postanalysis_generalcase.ipynb](popmatrices/Standard_analysis/postanalysis_generalcase.ipynb). Examples: Phe–Tyr with the first 17 (`FY_1-17`) and 26 (`newFY_1-26`) excited states.
+- `popmatrices/`: ETDAC calculation and post-analysis. The reference calculation is [popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb); the general post-analysis template is [popmatrices/Standard_analysis/postanalysis_generalcase.ipynb](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/popmatrices/Standard_analysis/postanalysis_generalcase.ipynb). Examples: Phe–Tyr with the first 17 (`FY_1-17`) and 26 (`newFY_1-26`) excited states.
 - `plot/`: XAS spectra plotted directly from the ORCA outputs.
 
 ## For developers
 
-How the program is built, tested, logged, debugged and hardened: [docs/development.md](docs/development.md). Design decisions: [docs/adr/](docs/adr/). Status and plans: [docs/project-state.md](docs/project-state.md). Changes: [CHANGELOG.md](CHANGELOG.md). Time, memory and disk for large data sets (100 to 1 000 000 samples): [docs/performance-and-scale.md](docs/performance-and-scale.md).
+How the program is built, tested, logged, debugged and hardened: [docs/development.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/development.md). Design decisions: [docs/adr/](https://github.com/caraortizmah/atomistic_oscillator_strength/tree/main/docs/adr). Status and plans: [docs/project-state.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/project-state.md). Changes: [CHANGELOG.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/CHANGELOG.md). Time, memory and disk for large data sets (100 to 1 000 000 samples): [docs/performance-and-scale.md](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/performance-and-scale.md).
 
 ## License
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/LICENSE).
