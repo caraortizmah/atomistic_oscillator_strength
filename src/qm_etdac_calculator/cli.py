@@ -30,7 +30,7 @@ from collections.abc import Sequence
 
 from . import __version__
 from .config import ConfigMan, read_config
-from .errors import InputError, OutputError
+from .errors import DOCS_URL, InputError, OutputError
 from .etdac_calculator import Scheme
 from .logging_setup import configure_logging
 from .selfcheck import run_selfcheck
@@ -52,10 +52,13 @@ def _parser() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
 
     parser = argparse.ArgumentParser(
         prog="qm-etdac",
-        description="Calculate the electron transition density atomic contribution (ETDAC) matrix "
-        "of every sample from XAS inputs (https://doi.org/10.1039/D4CP04615C). "
-        "Input format and project folder: docs/input-format.md.",
-        epilog="Plotting a heatmap: see docs/examplesrun.md, section Plotting.",
+        # Raw description and epilog: the links stay on one line each, never broken by wrapping.
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="Calculate the electron transition density atomic contribution (ETDAC) matrix\n"
+        "of every sample from XAS inputs (https://doi.org/10.1039/D4CP04615C).\n"
+        "Input format and project folder:\n"
+        f"  {DOCS_URL}input-format.md",
+        epilog=f"Plotting a heatmap (section Plotting):\n  {DOCS_URL}examplesrun.md",
     )
     modes = parser.add_subparsers(dest="mode", required=True, metavar="MODE")
     noauto = modes.add_parser(

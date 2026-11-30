@@ -173,7 +173,7 @@ def test_spaces_around_cells_are_rejected_with_an_explanation(text: str) -> None
     message = str(excinfo.value)
     assert "leading or trailing spaces" in message
     assert "expected values without spaces" in message
-    assert message.endswith("(see docs/input-format.md)")
+    assert message.endswith("docs/input-format.md)")
 
 
 def test_structure_errors_name_the_sample_and_file() -> None:

@@ -43,12 +43,12 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, NamedTuple
 
-from .errors import InputError
+from .errors import DOCS_URL, InputError
 from .logging_setup import untrusted, untrusted_path
 from .outputs import DEFAULT_OUTPUT_DIR
 
-_CONFIG_HINT = "(see docs/examplesrun.md, auto mode)"
-_ATOM_HINT = "(see docs/examplesrun.md, post-analysis)"
+_CONFIG_HINT = f"(see {DOCS_URL}examplesrun.md, auto mode)"
+_ATOM_HINT = f"(see {DOCS_URL}examplesrun.md, post-analysis)"
 NAME_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,31}")
 
 

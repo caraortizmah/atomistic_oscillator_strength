@@ -17,6 +17,7 @@ import pytest
 from conftest import REFERENCE_H5, assert_etdac_equal, read_etdac_h5
 from qm_etdac_calculator import Scheme
 from qm_etdac_calculator.cli import main
+from qm_etdac_calculator.errors import DOCS_URL
 from qm_etdac_calculator.logging_setup import PACKAGE_LOGGER
 
 LIST_INPUT = ["--list-input", "resA_MOcore_list.log", "resB_MOvirt_list.log", "corevirt_fosce_AB_list.log"]
@@ -105,10 +106,12 @@ def test_a_program_bug_keeps_its_traceback(
 
 
 def test_help_points_to_the_plotting_example(capsys: pytest.CaptureFixture[str]) -> None:
-    """Plots stay outside the package; the help says where the copy-and-adapt script is (step 6b.3)."""
+    """Plots stay outside the package; the help gives the online page of the script (no docs/ when installed)."""
     with pytest.raises(SystemExit):
         main(["--help"])
-    assert "Plotting a heatmap: see docs/examplesrun.md, section Plotting" in capsys.readouterr().out
+    lines = [line.strip() for line in capsys.readouterr().out.splitlines()]
+    assert "Plotting a heatmap (section Plotting):" in lines
+    assert f"{DOCS_URL}examplesrun.md" in lines  # the link on a line of its own, unbroken
 
 
 def test_help_lists_auto(capsys: pytest.CaptureFixture[str]) -> None:

@@ -1,6 +1,8 @@
 """Errors of the ETDAC calculation reported to the user as one clear line: invalid inputs, unwritable outputs."""
 
-FORMAT_HINT = "(see docs/input-format.md)"  # appended to input-format errors
+# The user documentation online: an installed package (e.g. from PyPI) has no docs/ folder.
+DOCS_URL = "https://github.com/caraortizmah/atomistic_oscillator_strength/blob/main/docs/"
+FORMAT_HINT = f"(see {DOCS_URL}input-format.md)"  # appended to input-format errors
 
 
 class InputError(ValueError):

@@ -166,7 +166,7 @@ def test_file_without_entries_is_rejected() -> None:
 def test_format_errors_point_to_the_format_documentation(data: bytes) -> None:
     with pytest.raises(InputError) as excinfo:
         _parse(data)
-    assert str(excinfo.value).endswith("(see docs/input-format.md)")
+    assert str(excinfo.value).endswith("docs/input-format.md)")
 
 
 def test_error_messages_stay_on_one_line_and_show_values_safely() -> None:
@@ -261,7 +261,7 @@ def test_absolute_path_is_rejected_even_inside_the_root(tree: dict[str, Path]) -
     inside = (tree["logs"] / "inputs" / "a.csv").resolve()
     with pytest.raises(InputError, match="absolute paths are not allowed") as excinfo:
         _read(tree, f"f10,{inside}")
-    assert str(excinfo.value).endswith("(see docs/input-format.md)")
+    assert str(excinfo.value).endswith("docs/input-format.md)")
 
 
 def test_path_escaping_the_data_root_is_rejected(tree: dict[str, Path]) -> None:
