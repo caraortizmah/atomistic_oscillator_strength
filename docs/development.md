@@ -122,9 +122,16 @@ It never touches source code, data, outputs, `.notes/` or `.git/`.
 2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD` and add a new, empty `## [Unreleased]` above it.
 3. Reinstall (`python3 -m pip install --no-deps -e .`), then `pytest`, `pre-commit run --all-files` and `qm-etdac-test`; commit and push.
 4. When both CI jobs are green on that commit: `git tag -a vx.y.z -m "qm_etdac_calculator x.y.z"` and `git push origin vx.y.z`, so the tag points at code that passed.
-5. On GitHub, Releases, Draft a new release from the tag: title `x.y.z`, a short summary and the paper DOI, then the CHANGELOG section; set it as the latest release (not a pre-release).
+5. The tag starts `.github/workflows/release.yml`: it stops unless the tagged commit is on `main` and the tag equals `v` + `__version__`; then it runs the tests, builds the package, checks it with `twine check` and uploads it to TestPyPI.
+6. Check TestPyPI: the project page (https://test.pypi.org/project/qm-etdac-calculator/) and an install in a fresh environment: `pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ qm-etdac-calculator==x.y.z`, then `qm-etdac-test`.
+7. Approve the waiting `publish-pypi` job in the run on GitHub (Actions); it uploads the same files to PyPI. Check https://pypi.org/project/qm-etdac-calculator/ and `pip install qm-etdac-calculator`.
+8. On GitHub, Releases, Draft a new release from the tag: title `x.y.z`, a short summary and the paper DOI, then the CHANGELOG section; set it as the latest release (not a pre-release).
 
-The wheel contains only the package; `plot/`, `popmatrices/`, `docs/` and the test data are in the repository only. Not published to PyPI yet (Future list in `docs/project-state.md`).
+A version uploaded to PyPI can never be replaced, not even after deleting it: TestPyPI comes first, and a mistake is fixed with the next patch version.
+
+How the upload is protected (trusted publishing): PyPI and TestPyPI each trust only this repository, the workflow `release.yml` and one GitHub environment (`testpypi`, `pypi`); no password or token is stored anywhere. Only the two upload jobs may request the short-lived identity token (`id-token: write`). The `pypi` environment accepts only tags matching `v*`, needs the maintainer's approval, and has no administrator bypass.
+
+The wheel contains only the package; the source archive adds README, LICENSE and `pyproject.toml` (`MANIFEST.in` prunes the tests). `plot/`, `popmatrices/`, `docs/` and the test data are in the repository only.
 
 ## 3. Tests
 

@@ -1,6 +1,6 @@
 # Project state: qm_etdac_calculator
 
-_Last updated: 2026-11-29 - Release 1.2.0; steps 0 to 10b done_
+_Last updated: 2026-11-29 - Release 1.2.1 (first PyPI release) prepared; release 1.2.0 done_
 
 ## How to resume
 
@@ -12,7 +12,7 @@ In case of assistance, this file serves as context for a prompt into a conversat
 
 ## Where we are
 
-- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) step 8 (ruff, mypy, pre-commit) and step 9 (CI on Python 3.11 and 3.14) are committed too. Step 10 (docs) and step 10a (purpose audit, data root = project folder) are committed too. Step 10b: release 1.2.0 (tag `v1.2.0`). Next: the Future list, priority 1 first.
+- The packaging plan is agreed. Steps 0–5 are committed; step 5 was split into 5a–5f: 5a (calculation), 5b (logging), 5c (reading inputs with the path policy), 5d (input validation), 5e (writing outputs with provenance) and 5f (run settings `ConfigMan`, orchestration `Scheme`, shell call removed from `bin/manager_etdac.py`). Step 6 (the command, 6.1-6.7) and step 6b (the post-analysis, 6b.1-6b.3) are committed too: `pytest` gives 394 passed, including five golden tests (calculation only, writer, `Scheme`, command, post-analysis terms). Step 7 (vectorised `etdac_matrix`, the loop kept as a frozen test reference) step 8 (ruff, mypy, pre-commit) and step 9 (CI on Python 3.11 and 3.14) are committed too. Step 10 (docs) and step 10a (purpose audit, data root = project folder) are committed too. Step 10b: release 1.2.0 (tag `v1.2.0`). Next: release 1.2.1, the first release on PyPI (step 11), then the Future list, priority 1 first.
 - The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results to a relative 1e-12 (bit for bit before the vectorisation of step 7; ADR 0002). `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
@@ -64,6 +64,8 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 | D36 | Post-analysis (implements D9): fragments, atom groups and pairs in a JSON file (`config.read_atom_config`; two non-overlapping inclusive ranges, atoms counted from 0 as in the CSV files); `etdac_terms` returns raw sums per sample: A->B, B->A, A->A, B->B, inter = A->B + B->A, intra = A->A + B->B, total, and both directions and their sum for each pair of groups; scaling for plots is left to the user; plots stay outside the package (script in the user docs only); the recommended residues PHE, TYR, TRP and MET are documented. | here |
 | D37 | pre-commit hooks are local (`language: system`) and run the ruff and mypy from the hashed lock: one source of versions for the commit check, CI and the terminal; no unhashed downloads; no network at commit time (`docs/development.md`, section 2). | here |
 | D38 | One lock for all supported Python versions, compiled on the oldest (3.11) in a separate conda environment; CI checks that it installs and passes on 3.11 and 3.14 and that it matches `pyproject.toml`. A lock compiled on 3.14 pinned numpy 2.5, which needs Python 3.12 (`docs/development.md`, section 2). | here |
+| D40 | PyPI publishing (1.2.1): trusted publishing from `.github/workflows/release.yml` on `v*` tags, no stored token; TestPyPI first, PyPI after the maintainer's approval (GitHub environment `pypi`: tags `v*` only, required reviewer, no administrator bypass); the workflow stops unless the tagged commit is on `main` and the tag equals `v` + `__version__`; only the upload jobs get `id-token: write`. 1.2.0 stays a GitHub-only release, because its README (relative links, "not on PyPI yet") would be a broken, permanent PyPI page. | here |
+| D41 | Distribution contents (1.2.1): the wheel holds only the package; the source archive holds the package, README, LICENSE and `pyproject.toml` (`MANIFEST.in` prunes the tests, which run from the repository and in CI); the README is also the PyPI page (absolute links; the Mermaid flowchart stays, drawn on GitHub, shown as text on PyPI). | here |
 
 ### Hardening (security and robustness)
 
@@ -114,6 +116,10 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 - [x] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
 - [x] 10a. Purpose audit (D31): module docstrings open with their role in the calculation, step history removed; user docs need no developer docs (checked); developer docs cover security (section 5), modularity (section 1) and scaling/HPC (section 6); ADR 0004 ended, data root = project folder (D39, ADR 0008), golden values unchanged; `bin/manager_etdac.py` deleted. Not published to PyPI in 1.2.0 (Future); unused notebook helpers kept (Future).
 - [x] 10b. Release 1.2.0, after the 10a audit (decision 32 of step 10): version `1.2.0` in `__init__.py` and in the self-check line of `docs/examplesrun.md`; CHANGELOG `[Unreleased]` -> `[1.2.0] - date`; tag `v1.2.0` and GitHub release.
+- [ ] 11. Release 1.2.1, the first release on PyPI (a patch: packaging and documentation, the calculation unchanged; D40, D41)
+  - [x] 11a. Accounts and trust: PyPI and TestPyPI accounts with two-factor authentication; the name `qm-etdac-calculator` checked free on both; pending trusted publishers on both (repository, workflow `release.yml`, environments `testpypi` and `pypi`); GitHub environments `testpypi` and `pypi` (`pypi`: required reviewer, tags `v*` only, no administrator bypass)
+  - [ ] 11b. Repository changes: README as PyPI page (absolute links, `pip install qm-etdac-calculator`), `docs/installation.md`, `MANIFEST.in` (source archive without tests), `.github/workflows/release.yml`, `docs/development.md` (releasing), version 1.2.1, CHANGELOG `[1.2.1]`
+  - [ ] 11c. Release: tag `v1.2.1` after green CI; check TestPyPI (page, install, `qm-etdac-test`); approve the PyPI job; check PyPI; GitHub release
 
 ## Open questions
 
@@ -166,8 +172,6 @@ Grouped by topic, the calculation first.
 - Code checks beyond the 1.2.0 minimum: ruff rules B and UP, and `ruff format`; mypy with `pandas-stubs` (pinned with pandas) so type checks cover the calculation (about 5 errors to fix); strict mypy; type checks on tests.
 - Branch protection: decide whether the owner may still bypass the rule and whether 1 required approval fits a single developer; today I (the owner) bypasses it.
 - Unused notebook helpers at the end of `etdac_operations.py` (`selecting_atm_matrix`, `crop_by_loewdin_p`, `cropping_matrix`): keep them as documented, tested operations, or delete them (they stay in the notebooks and in git history).
-- Publish to PyPI: test.pypi.org first, then PyPI (CI already builds the package and passes `twine check`).
-- Source archive (`.tar.gz`) before publishing to PyPI: setuptools adds `tests/test_*.py` by default, but not `conftest.py`, the reference modules or `tests/data/`, so those tests cannot run from the archive. Either include the tests completely or leave them out (e.g. with a `MANIFEST.in`).
 - Migrate from pip-tools to uv; Docker image; n8n integration.
 - Unique output names or IDs instead of the fixed default `data_etdac_matrix` (to discuss).
 

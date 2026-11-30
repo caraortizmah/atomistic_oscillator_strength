@@ -6,6 +6,21 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-29
+
+First release on PyPI (`pip install qm-etdac-calculator`). The calculation is unchanged.
+
+### Added
+
+- PyPI publishing: `.github/workflows/release.yml` runs on a version tag, checks that the tag is on `main` and matches the package version, runs the tests, builds and checks the package, uploads it to TestPyPI and, after the maintainer's approval, to PyPI. Uploads use trusted publishing (no stored password or token); only the upload jobs may request the identity token.
+- `MANIFEST.in`: the source archive contains the package, README, LICENSE and `pyproject.toml` only; tests and their data run from the repository and in CI.
+
+### Changed
+
+- README also serves as the PyPI project page: install with `pip install qm-etdac-calculator`, absolute links to the repository, installing from a clone kept for the example data and the notebooks.
+- `docs/installation.md`: PyPI is the first way to install.
+- `docs/development.md`: releasing a version includes the PyPI upload.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added
