@@ -6,7 +6,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.2.1] - 2026-11-29
+## [1.2.1] - 2026-11-30
 
 First release on PyPI (`pip install qm-etdac-calculator`). The calculation is unchanged.
 
