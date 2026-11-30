@@ -7,7 +7,7 @@ All numbers below are **estimations made with synthetic data**: random values wr
 ## How the estimations were made
 
 - Machine: 2 virtual CPUs (Intel Xeon, 2.1 GHz) and 8.4 GB of memory, a small cloud machine; a current laptop is usually faster. Python 3.11, numpy 2.4, pandas 3.1.
-- Program: version 1.2.0.dev0 with the vectorised calculation (step 7), the implementation to be released.
+- Program: measured with version 1.2.0.dev0, with the vectorised calculation (step 7); the calculation is unchanged in 1.2.0 and 1.2.1.
 - "Measured" rows were run end to end with `qm-etdac auto`: list files, every input check, the calculation and the `.h5` file. "Extrapolated" rows use the measured rates; the time and the size of the results grow in proportion to the number of samples, and the memory of one run grows by about 0.21 MB per sample, because a run keeps all its samples in memory until it writes the results.
 - Size of one sample: the largest pair the method is meant for, two tryptophans (TRP-TRP, 2 x 27 = 54 atoms, 22 carbon core atoms with one core MO each, 26 excited states). A smaller pair is faster. The real Phe-Tyr data of the publication (47 atoms) are of the same size.
 
