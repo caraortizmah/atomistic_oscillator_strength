@@ -119,7 +119,7 @@ It never touches source code, data, outputs, `.notes/` or `.git/`.
 
 1. Set the version in `src/qm_etdac_calculator/__init__.py` (`__version__`, the single source) and wherever the docs show it: `grep -rn "<old version>" docs README.md`.
 2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD` and add a new, empty `## [Unreleased]` above it.
-3. Reinstall (`python3 -m pip install --no-deps -e .`), then `pytest`, `pre-commit run --all-files` and `qm-etdac-test`; commit and push.
+3. Reinstall (`python3 -m pip install --no-deps -e .`), then `pytest`, `pre-commit run --all-files` and `qm-etdac-test`; commit and push. Before the tag, check the committed state from scratch: `git clone <this repository> /tmp/check`, then `scripts/dev-setup.sh`, the same three checks, and one run of `qm-etdac noauto` on `tests/data/phe_tyr`; and read the user docs for stale sentences and links. Compare results value by value within a tolerance, never byte by byte: each `.h5` carries its own provenance (time, version, input paths).
 4. When both CI jobs are green on that commit: `git tag -a vx.y.z -m "qm_etdac_calculator x.y.z"` and `git push origin vx.y.z`, so the tag points at code that passed.
 5. The tag starts `.github/workflows/release.yml`: it stops unless the tagged commit is on `main` and the tag equals `v` + `__version__`; then it runs the tests, builds the package, checks it with `twine check` and uploads it to TestPyPI.
 6. Check TestPyPI: the project page (https://test.pypi.org/project/qm-etdac-calculator/) and an install in a fresh environment: `pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ qm-etdac-calculator==x.y.z`, then `qm-etdac-test`.

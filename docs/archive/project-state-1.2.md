@@ -1,8 +1,6 @@
 # Project state archive: release 1.2 (1.2.0 and 1.2.1)
 
-Moved unchanged from `docs/project-state.md` on 2026-11-30, so that file shows only the current state. Nothing here is lost or rewritten: the current state, the decisions in force and the Future list stay in [project-state.md](../project-state.md); the full history is also in git, the reasons in the [ADRs](../adr/), and the changes for users in the [CHANGELOG](../../CHANGELOG.md).
-
-Step 11 (release 1.2.1, the first on PyPI) moves here once 1.2.1 is published.
+Moved unchanged from `docs/project-state.md` on 2026-11-30 (steps 0 to 10b) and 2026-12-01 (step 11, ticked when 1.2.1 was published), so that file shows only the current state. Nothing here is lost or rewritten: the current state, the decisions in force and the Future list stay in [project-state.md](../project-state.md); the full history is also in git, the reasons in the [ADRs](../adr/), and the changes for users in the [CHANGELOG](../../CHANGELOG.md).
 
 ## Where we were: the 1.2.0 work
 
@@ -52,3 +50,10 @@ The repo installs cleanly, tests are green and lint is clean, and a stranger can
 - [x] 10. Docs cleanup: `docs/examplesrun.md` for the finished CLI, README "Run" section switched to the command, CHANGELOG ordered with calculation changes first. (The resA/resB naming note, the uninstall note and the empty installation sections were done in the documentation split.)
 - [x] 10a. Purpose audit (D31): module docstrings open with their role in the calculation, step history removed; user docs need no developer docs (checked); developer docs cover security (section 5), modularity (section 1) and scaling/HPC (section 6); ADR 0004 ended, data root = project folder (D39, ADR 0008), golden values unchanged; `bin/manager_etdac.py` deleted. Not published to PyPI in 1.2.0 (Future); unused notebook helpers kept (Future).
 - [x] 10b. Release 1.2.0, after the 10a audit (decision 32 of step 10): version `1.2.0` in `__init__.py` and in the self-check line of `docs/examplesrun.md`; CHANGELOG `[Unreleased]` -> `[1.2.0] - date`; tag `v1.2.0` and GitHub release.
+
+## Plan of 1.2.1 (step 11, the first release on PyPI)
+
+- [x] 11. Release 1.2.1, the first release on PyPI (a patch: packaging and documentation, the calculation unchanged; D40, D41)
+  - [x] 11a. Accounts and trust: PyPI and TestPyPI accounts with two-factor authentication; the name `qm-etdac-calculator` checked free on both; pending trusted publishers on both (repository, workflow `release.yml`, environments `testpypi` and `pypi`); GitHub environments `testpypi` and `pypi` (`pypi`: required reviewer, tags `v*` only, no administrator bypass)
+  - [x] 11b. Repository changes: README as PyPI page (absolute links, `pip install qm-etdac-calculator`), `docs/installation.md`, `MANIFEST.in` (source archive without tests), `.github/workflows/release.yml`, `docs/development.md` (releasing), version 1.2.1, CHANGELOG `[1.2.1]`
+  - [x] 11c. Release: tag `v1.2.1` after green CI; check TestPyPI (page, install, `qm-etdac-test`); approve the PyPI job; check PyPI; GitHub release (published 2026-11-30)

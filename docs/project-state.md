@@ -1,6 +1,6 @@
 # Project state: qm_etdac_calculator
 
-_Last updated: 2026-11-30 - Release 1.2.1 (first PyPI release) prepared; release 1.2.0 done; finished plan archived_
+_Last updated: 2026-12-01 - Release 1.2.1 published on PyPI; plans of 1.2.0 and 1.2.1 archived_
 
 ## How to resume
 
@@ -12,7 +12,7 @@ In case of assistance, this file serves as context for a prompt into a conversat
 
 ## Where we are
 
-- Release 1.2.0 is on GitHub (tag `v1.2.0`). Release 1.2.1, the first on PyPI, is in progress (step 11 below). `pytest` gives 394 passed, including five golden tests; CI is green on Python 3.11 and 3.14. The finished plan of 1.2.0 (steps 0 to 10b), its target and the decisions no longer in force are in [archive/project-state-1.2.md](archive/project-state-1.2.md).
+- Release 1.2.1 is published on PyPI (`pip install qm-etdac-calculator`) and on GitHub (tag `v1.2.1`, 2026-11-30); release 1.2.0 is GitHub-only (tag `v1.2.0`). `pytest` gives 394 passed, including five golden tests; CI is green on Python 3.11 and 3.14. The finished plans of 1.2.0 and 1.2.1 (steps 0 to 11), the 1.2.0 target and the decisions no longer in force are in [archive/project-state-1.2.md](archive/project-state-1.2.md). Next: the first task of the Future list (`CITATION.cff`).
 - The calculation runs end to end from the command (`qm-etdac noauto`, `qm-etdac auto`) and from Python (`ConfigMan`, `Scheme`, shown in the README), and reproduces the published Phe–Tyr results to a relative 1e-12 (bit for bit before the vectorisation of step 7; ADR 0002). `qm-etdac check` validates inputs without calculating; `qm-etdac-test` is a built-in self-check. The post-analysis (`etdac_terms`, fragments and atom groups from a JSON file) reproduces the notebook's terms; plots stay outside the package (a copy-and-adapt script in `docs/examplesrun.md`). Still broken (notebook leftovers): `etdac_editprinter.py` (step 6b) and `bin/manager_etdac.py` (deleted at step 10a).
 - The documentation is split for two audiences: users (README, `docs/input-format.md`, `docs/installation.md`) and developers (`docs/development.md`, the ADRs, this file).
 - The notebook `popmatrices/Bigscale/ETDAC_matrix_calculator.ipynb` reproduces `popmatrices/Bigscale/data_etdac_matrix.h5` exactly (checked on samples f00 and f13). This is the golden reference.
@@ -79,28 +79,25 @@ Decisions keep their IDs; they are grouped by topic, the calculation first.
 
 ## Plan
 
-Steps 0 to 10b (release 1.2.0) are done; their plan is in [archive/project-state-1.2.md](archive/project-state-1.2.md).
+Steps 0 to 10b (release 1.2.0) and step 11 (release 1.2.1, the first on PyPI) are done; their plan is in [archive/project-state-1.2.md](archive/project-state-1.2.md). The next plan starts when a task from the Future list is chosen and sized (patch, minor or major).
 
-- [ ] 11. Release 1.2.1, the first release on PyPI (a patch: packaging and documentation, the calculation unchanged; D40, D41)
-  - [x] 11a. Accounts and trust: PyPI and TestPyPI accounts with two-factor authentication; the name `qm-etdac-calculator` checked free on both; pending trusted publishers on both (repository, workflow `release.yml`, environments `testpypi` and `pypi`); GitHub environments `testpypi` and `pypi` (`pypi`: required reviewer, tags `v*` only, no administrator bypass)
-  - [ ] 11b. Repository changes: README as PyPI page (absolute links, `pip install qm-etdac-calculator`), `docs/installation.md`, `MANIFEST.in` (source archive without tests), `.github/workflows/release.yml`, `docs/development.md` (releasing), version 1.2.1, CHANGELOG `[1.2.1]`
-  - [ ] 11c. Release: tag `v1.2.1` after green CI; check TestPyPI (page, install, `qm-etdac-test`); approve the PyPI job; check PyPI; GitHub release
 
 ## Open questions
 
 - None.
 
-## Future (not in 1.2.0)
+## Future (not in 1.2.1)
 
 Grouped by topic, the calculation first.
 
-### First task after 1.2.0 (small, not urgent)
+### First task after 1.2.1 (small, not urgent)
 
 - **Make the work citable: add `CITATION.cff`.** GitHub then shows a "Cite this repository" button (APA, BibTeX). `preferred-citation` points to the 2025 paper (https://doi.org/10.1039/D4CP04615C), so the button gives the paper reference. Optionally connect the repository to Zenodo, so each GitHub release gets its own DOI. Not a priority: done first because the paper is published and the software should point readers to it.
+- Small documentation fixes, no release needed (or with the next patch): the README equation does not render on GitHub (math inside a link: move it out of the link, keep the link next to it); the README flowchart shows as Mermaid code on PyPI (accepted in 1.2.1, decision 44(a); an image at an absolute URL would render on both).
 
 ### First for the next release: the function of the program and its messages
 
-- **Rotate an earlier result only when a new one is ready (a functional patch, e.g. 1.2.1).** Today a run renames the earlier `data_etdac_matrix.h5`/`.log` to `_oldversionN` first, then opens the run log, then reads the inputs (decision of 5f, ADR 0003). Two effects, found in step 6.3: (1) after a run that fails on its inputs there is no current result, only `_oldversionN` files and the failed run's log, and every failed attempt adds another pair, so a notebook or script that reads the fixed name finds nothing; (2) the WARNING about the rotation reaches the console but not the new run log. No data is lost. Idea: validate the inputs first, or write the run log under a temporary name and rotate only when the new result is published. It changes the output protection (`outputs.py`, the order in `Scheme` and the CLI, about 15 rotation tests, a dated revision of ADR 0003), so it is a design change of its own and not part of the CLI step.
+- **Rotate an earlier result only when a new one is ready (a functional patch, e.g. 1.2.2).** Today a run renames the earlier `data_etdac_matrix.h5`/`.log` to `_oldversionN` first, then opens the run log, then reads the inputs (decision of 5f, ADR 0003). Two effects, found in step 6.3: (1) after a run that fails on its inputs there is no current result, only `_oldversionN` files and the failed run's log, and every failed attempt adds another pair, so a notebook or script that reads the fixed name finds nothing; (2) the WARNING about the rotation reaches the console but not the new run log. No data is lost. Idea: validate the inputs first, or write the run log under a temporary name and rotate only when the new result is published. It changes the output protection (`outputs.py`, the order in `Scheme` and the CLI, about 15 rotation tests, a dated revision of ADR 0003), so it is a design change of its own and not part of the CLI step.
 - Complete paths in messages without any injection risk. Since step 6.3 paths are shown complete (`untrusted_path`, up to 4096 characters) and escaped with `repr()`, and every log line goes through `SafeFormatter`; the escaping, not a length cap, is the defence. To think about: show paths relative to the project folder or data root (short, complete, and without the home folder, as in the provenance of ADR 0006); structured log lines (e.g. JSON lines) where a path is a separate, encoded field instead of text inside a sentence; a shell-safe form (`shlex.quote`) for paths the user may copy into a terminal.
 
 - **Fragments describe the core atoms (priority).** The atom ranges of the fragments in the atom configuration (`config.read_atom_config`, step 6b) describe the core atoms, and the core atoms of the core-MO population files (`resA_MOcore*.csv`) should be a subset of those ranges. Documented in 1.2.0, not checked yet. Next: a detailed design with warnings and errors (e.g. a core atom of a sample outside both fragments), which is out of the scope of 1.2.0.
@@ -108,6 +105,8 @@ Grouped by topic, the calculation first.
 ### Science and features
 
 - Retire the notebook reference (`tests/notebook_reference.py`, `tests/test_notebook_equivalence.py`) once a validated release becomes the reference and the method changes; new ADR superseding ADR 0002 (criteria in `docs/development.md`).
+- **Decide the numerical reference after the vectorisation.** Today the golden tests compare with the reference HDF5 made by the notebook (loop), within a relative 1e-12, and the vectorised kernel is also checked against the frozen loop (`tests/loop_reference.py`, 1e-14). Options: (a) keep the notebook loop and its reference file as they are (they record the published method and its history); (b) make a validated release (e.g. 1.2.1, vectorised) the new reference: regenerate the golden reference with it, record its version and provenance (ADR 0006), and supersede ADR 0002. Decide together with the retirement criteria in `docs/development.md` ("When to retire the notebook reference").
+- A documented way to compare two result files value by value (a short script in the user docs or a `qm-etdac compare` mode, within a stated tolerance): a binary comparison (`diff`, `vimdiff`) always finds differences, because each result carries its own provenance (time, version, input paths) and the vectorised calculation differs from the notebook in the last bits (at most 4.9e-16 relative).
 - Rename the `resA_MOcore` / `resB_MOvirt` files. A and B label fragments and are not tied to core or virtual; for now this is documented only.
 - Better sample IDs than `f<number>` (e.g. derived from the geometry or a UUID).
 - Recommended residues for the post-analysis: PHE, TYR, TRP and MET, the aromatic and sp2 residues that can take part in pi-mediated interactions. Any other residue works technically but is not the scientific purpose; documented in 1.2.0. Later: a WARNING (not an error) when a fragment is named after another residue.
