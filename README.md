@@ -1,12 +1,17 @@
 # atomistic_oscillator_strength
 
+[![CI](https://github.com/caraortizmah/atomistic_oscillator_strength/actions/workflows/ci.yml/badge.svg)](https://github.com/caraortizmah/atomistic_oscillator_strength/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/qm-etdac-calculator)](https://pypi.org/project/qm-etdac-calculator/)
+![Python](https://img.shields.io/pypi/pyversions/qm-etdac-calculator)
+[![DOI](https://img.shields.io/badge/DOI-10.1039%2FD4CP04615C-blue)](https://doi.org/10.1039/D4CP04615C)
+
 Calculates the **electron transition density atomic contribution (ETDAC) matrix** from X-ray absorption spectroscopy (XAS) calculations. The ETDAC matrix _splits_ the core-electron transition intensities (from core to virtual molecular orbitals) into contributions from pairs of atoms: the atom the core electron leaves (core atom) and the atom where it arrives (virtual atom). With it, excited-state charge transfer between molecular fragments can be quantified, for example in π-stacked aromatic amino acids.
 
 The method and its applications are described in:
 
 > *X-ray absorption spectroscopy reveals charge transfer in π-stacked aromatic amino acids*, Phys. Chem. Chem. Phys. (2025). https://doi.org/10.1039/D4CP04615C
 
-The ETDAC matrix element is written in the paper as [$$\tilde{\gamma}^{[l,m]}_{AA^{\prime}}$$](https://pubs.rsc.org/en/content/articlelanding/2025/cp/d4cp04615c). It is built from three inputs per molecular geometry: the Löwdin populations of the core molecular orbitals (MOs) on each atom, the Löwdin populations of the virtual MOs on each atom, and the core-electron transition intensities from each core MO to each virtual MO.
+The ETDAC matrix element is written in the paper as [$\tilde{\gamma}^{[l,m]}_{AA^{\prime}}$](https://pubs.rsc.org/en/content/articlelanding/2025/cp/d4cp04615c). It is built from three inputs per molecular geometry: the Löwdin populations of the core molecular orbitals (MOs) on each atom, the Löwdin populations of the virtual MOs on each atom, and the core-electron transition intensities from each core MO to each virtual MO.
 
 ## How it works
 
